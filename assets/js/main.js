@@ -179,22 +179,24 @@
 
   /* ---------- زر واتساب لا يغطّي عنوان عمل ---------- */
   function initWaFab() {
-    var fab = document.getElementById('waFab');
-    if (!fab) return;
+    var fabs = Array.prototype.slice.call(document.querySelectorAll('.wa-fab'));
+    if (!fabs.length) return;
     var ticking = false;
     function check() {
       ticking = false;
-      if (fab.hidden) return;
-      var r = fab.getBoundingClientRect();
-      if (!r.width) return;
-      var hit = false;
       var names = document.querySelectorAll('.card-title, .card-meta');
-      for (var i = 0; i < names.length; i++) {
-        var t2 = names[i].getBoundingClientRect();
-        if (t2.width && t2.height &&
-            !(t2.right < r.left || t2.left > r.right || t2.bottom < r.top || t2.top > r.bottom)) { hit = true; break; }
-      }
-      fab.classList.toggle('is-away', hit);
+      fabs.forEach(function (fab) {
+        if (fab.hidden) return;
+        var r = fab.getBoundingClientRect();
+        if (!r.width) return;
+        var hit = false;
+        for (var i = 0; i < names.length; i++) {
+          var t2 = names[i].getBoundingClientRect();
+          if (t2.width && t2.height &&
+              !(t2.right < r.left || t2.left > r.right || t2.bottom < r.top || t2.top > r.bottom)) { hit = true; break; }
+        }
+        fab.classList.toggle('is-away', hit);
+      });
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -334,6 +336,46 @@
     if (state.slideTimer) { clearInterval(state.slideTimer); state.slideTimer = null; }
   }
 
+  /* الأرقام الثلاثة تعدّ من قيمة أقل إلى قيمتها النهائية مرة واحدة عند ظهورها.
+     مع prefers-reduced-motion تظهر القيمة النهائية مباشرة. */
+  function countUp(box) {
+    var nodes = Array.prototype.slice.call(box.querySelectorAll('.num-val'));
+    var items = [];
+    nodes.forEach(function (n) {
+      var final = n.textContent.trim();
+      var m = final.match(/^([^0-9]*)([0-9][0-9,]*)(.*)$/);
+      if (!m) return;
+      var target = parseInt(m[2].replace(/,/g, ''), 10);
+      items.push({
+        node: n, pre: m[1], post: m[3], target: target,
+        start: target >= 1000 ? Math.max(0, target - 20) : 0,
+        comma: m[2].indexOf(',') > -1
+      });
+    });
+    if (!items.length || reduce.matches || !('IntersectionObserver' in window)) return;
+    function fmt(it, v) { return it.pre + (it.comma ? v.toLocaleString('en-US') : String(v)) + it.post; }
+    items.forEach(function (it) { it.node.textContent = fmt(it, it.start); });
+    var done = false;
+    function run() {
+      var t0 = null, dur = 1200;
+      function step(ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        items.forEach(function (it) { it.node.textContent = fmt(it, Math.round(it.start + (it.target - it.start) * e)); });
+        if (p < 1) requestAnimationFrame(step);
+        else items.forEach(function (it) { it.node.textContent = fmt(it, it.target); });
+      }
+      requestAnimationFrame(step);
+    }
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (en.isIntersecting && !done) { done = true; io.disconnect(); run(); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(box);
+  }
+
   /* ---------- summary ---------- */
   function buildSummary(c) {
     var sec = el('section', 'about');
@@ -348,6 +390,7 @@
       numbers.appendChild(item);
     });
     sec.appendChild(numbers);
+    countUp(numbers);
 
     // النص قد يأتي عدة فقرات مفصولة بسطر فارغ، فتُرسم فقرات لا سطرًا واحدًا
     var lede = el('div', 'lede reveal');
@@ -484,6 +527,11 @@
     bar.appendChild(playBtn);
     bar.appendChild(muteBtn);
     bar.appendChild(expandBtn);
+    var shareBtn = el('button', 'pb-btn pb-share');
+    shareBtn.type = 'button';
+    shareBtn.setAttribute('aria-label', 'Share');
+    shareBtn.innerHTML = SHARE_ICON;
+    bar.appendChild(shareBtn);
     bar.appendChild(close);
     wrap.appendChild(player);
     wrap.appendChild(bar);
@@ -502,6 +550,7 @@
     li.appendChild(btn);
     li.appendChild(wrap);
 
+    li.__o = { c: c, video: video, player: player, close: close };
     btn.addEventListener('click', function () { openPlayer(c, li, video, player, close); });
     // الجوال: إن أُلغيت نقرة المتصفح المصطنعة (iOS)، يُفتح المشغّل من رفع الإصبع نفسه.
     // الشرطان: حركة أقل من 12 بكسل ومدة أقل من 900 مللي، حتى لا يُحسب السحب نقرة.
@@ -522,6 +571,7 @@
     });
     close.addEventListener('click', function (ev) { ev.stopPropagation(); closePlayer(li, player); });
     expandBtn.addEventListener('click', function (ev) { ev.stopPropagation(); toggleExpand(li, expandBtn); });
+    shareBtn.addEventListener('click', function (ev) { shareWork(ev, c, video); });
     playBtn.addEventListener('click', function (ev) {
       ev.stopPropagation();
       var frame = player.querySelector('iframe');
@@ -544,6 +594,7 @@
   var PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg>';
   var SOUND_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h3l4 3.5v-13L7 9H4zm11.5-1.2a5 5 0 0 1 0 8.4M17.8 5a8.5 8.5 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5.5h14V14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var MUTE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h3l4 3.5v-13L7 9H4z" fill="currentColor"/><path d="M15 9.5l5 5M20 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
   function setPlayIcon(btn, playing) {
     if (!btn) return;
@@ -582,6 +633,56 @@
       }
     });
   }
+  /* رابط دائم لكل عمل: ?work=<videoId> يفتح الصفحة والمشغّل على هذا العمل */
+  function workUrl(video) {
+    var yt = parseYouTube(video.id);
+    var u = new URL(location.href);
+    u.search = '';
+    u.searchParams.set('lang', state.lang);
+    if (yt.id) u.searchParams.set('work', yt.id);
+    u.hash = '';
+    return u.toString();
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  function shareWork(ev, c, video) {
+    ev.stopPropagation();
+    var url = workUrl(video);
+    var title = ((video.title && video.title.en) || 'Ammar Salama');
+    var said = state.lang === 'ar' ? 'تم نسخ الرابط' : 'Link copied';
+    if (navigator.share) {
+      navigator.share({ title: title, text: title, url: url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast(said); }, function () { legacyCopy(url); toast(said); });
+    } else {
+      legacyCopy(url);
+      toast(said);
+    }
+  }
+  /* فتح عمل من الرابط عند التحميل */
+  function openFromUrl() {
+    var id = new URLSearchParams(location.search).get('work');
+    if (!id) return;
+    var img = null;
+    var imgs = document.querySelectorAll('.works .cover-img[data-yt]');
+    for (var i = 0; i < imgs.length; i++) { if (imgs[i].getAttribute('data-yt') === id) { img = imgs[i]; break; } }
+    var card = img && img.closest ? img.closest('.card') : null;
+    if (!card || !card.__o) return;
+    card.scrollIntoView({ block: 'center' });
+    openPlayer(card.__o.c, card, card.__o.video, card.__o.player, card.__o.close);
+  }
+
   function openPlayer(c, card, video, player, close) {
     var yt = parseYouTube(video.id);
     if (!yt.id) { toast(pick(c.ui.noVideo)); return; }
@@ -954,6 +1055,7 @@
         document.documentElement.setAttribute('data-ready', '1');
         initHead();
         initWaFab();
+        openFromUrl();
         initMenu();
         watchYtMessages();
         initCursor();

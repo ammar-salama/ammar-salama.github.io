@@ -729,6 +729,8 @@ html:not([data-ready]) body{visibility:hidden}
 .wa-fab.is-away{opacity:0;pointer-events:none;transform:translateY(10px)}
 .wa-fab .wa-glyph{display:inline-flex;align-items:center;justify-content:center}
 .wa-fab .wa-glyph svg{width:31px;height:31px;fill:#25D366}
+.mail-fab{inset-block-end:90px}
+.mail-fab .wa-glyph svg{width:27px;height:27px}
 .wa-fab .wa-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 @media (max-width:900px){
@@ -741,6 +743,8 @@ html:not([data-ready]) body{visibility:hidden}
   .edu-item{flex-direction:column;align-items:flex-start;gap:6px}
   /* زر واتساب: يبقى دائرة صغيرة في الزاوية حتى لا يغطي نص البطاقات */
   .wa-fab{inset-block-end:14px;inset-inline-start:14px;width:52px;height:52px}
+  .mail-fab{inset-block-end:78px}
+  .mail-fab .wa-glyph svg{width:25px;height:25px}
   .wa-fab .wa-glyph svg{width:29px;height:29px}
   /* مساحة أسفل الأعمال حتى لا يقع صف الريلز الأخير تحت الزر الثابت */
   .works{padding-block-end:96px}
