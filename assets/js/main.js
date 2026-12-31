@@ -295,7 +295,16 @@
     });
     sec.appendChild(numbers);
 
-    var lede = el('p', 'lede reveal'); lede.appendChild(both(c.summary.text));
+    // النص قد يأتي عدة فقرات مفصولة بسطر فارغ، فتُرسم فقرات لا سطرًا واحدًا
+    var lede = el('div', 'lede reveal');
+    ['ar', 'en'].forEach(function (k) {
+      var box = el('div', k);
+      String((c.summary.text && c.summary.text[k]) || '').split(/\n{2,}/).forEach(function (part) {
+        var t = part.trim();
+        if (t) box.appendChild(el('p', 'lede-p', t));
+      });
+      lede.appendChild(box);
+    });
     wrap.appendChild(lede);
     // عنوان القسم في آخر المقطع، بين خطين أفقيين
     var foot = el('div', 'sec-foot reveal');

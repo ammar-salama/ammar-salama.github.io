@@ -507,6 +507,7 @@ html.has-expanded{overflow:hidden}
   line-height:1.85;
   color:#e7e0d5;
 }
+.lede .lede-p + .lede-p{margin-block-start:clamp(14px,1.8vh,20px)}
 .about .lede::before{
   content:"";display:block;width:64px;height:1px;background:var(--stone);
   margin-block-end:clamp(20px,3vh,32px);
