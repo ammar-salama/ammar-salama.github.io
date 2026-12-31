@@ -1,0 +1,674 @@
+{
+  "updated": "2026-12-30",
+  "meta": {
+    "defaultLang": "en",
+    "siteName": {
+      "en": "Ammar Salama",
+      "ar": "عمار سلامة"
+    },
+    "year": 2027
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "on": true
+    },
+    {
+      "key": "summary",
+      "on": true
+    },
+    {
+      "key": "works",
+      "on": true
+    },
+    {
+      "key": "skills",
+      "on": true
+    },
+    {
+      "key": "education",
+      "on": true
+    }
+  ],
+  "hero": {
+    "name": {
+      "en": "Ammar Salama",
+      "ar": "عمار سلامة"
+    },
+    "role": {
+      "en": "Director · Videographer · Editor",
+      "ar": "مخرج · مصور · مونتير"
+    },
+    "line": {
+      "en": "Every piece here is shot, edited and directed by me, start to finish.",
+      "ar": "كل عمل هنا من تصويري ومونتاجي وإخراجي، أنجزته من الألف إلى الياء."
+    },
+    "email": "ammarmohamedsalama@gmail.com",
+    "whatsapp": "+905050060062",
+    "whatsappLabel": {
+      "en": "WhatsApp",
+      "ar": "واتساب"
+    },
+    "images": [
+      {
+        "src": "assets/img/hero/hero-1.jpg",
+        "alt": ""
+      },
+      {
+        "src": "assets/img/hero/hero-2.jpg",
+        "alt": ""
+      },
+      {
+        "src": "assets/img/hero/hero-3.jpg",
+        "alt": ""
+      },
+      {
+        "src": "assets/img/hero/hero-4.jpg",
+        "alt": ""
+      }
+    ],
+    "interval": 6000
+  },
+  "summary": {
+    "title": {
+      "en": "Summary",
+      "ar": "نبذة"
+    },
+    "text": {
+      "en": "Director and editor working since 2014. More than 620 videos delivered, from promotional and documentary films to multi-camera productions for schools and institutions in Istanbul. I take the work from the first idea to the final file: directing, shooting, editing, colour, sound and delivery, with AI tools where they earn their place.",
+      "ar": "مخرج ومونتير أعمل منذ ٢٠١٤. أنجزت أكثر من ٦٢٠ فيديو، من الأفلام الترويجية والوثائقية إلى الإنتاج متعدد الكاميرات للمدارس والمؤسسات في إسطنبول. أتولّى العمل من الفكرة الأولى إلى الملف النهائي: الإخراج والتصوير والمونتاج وتصحيح الألوان والصوت والتسليم، مع أدوات الذكاء الاصطناعي حيث تفيد."
+    },
+    "numbers": [
+      {
+        "value": "10+",
+        "label": {
+          "en": "Promotional and documentary films",
+          "ar": "فيلمًا ترويجيًا ووثائقيًا"
+        }
+      },
+      {
+        "value": "620+",
+        "label": {
+          "en": "Videos delivered since 2014",
+          "ar": "فيديو منجزًا منذ ٢٠١٤"
+        }
+      },
+      {
+        "value": "2014",
+        "label": {
+          "en": "Working since",
+          "ar": "أعمل منذ"
+        }
+      }
+    ]
+  },
+  "works": {
+    "title": {
+      "en": "Works",
+      "ar": "الأعمال"
+    },
+    "note": {
+      "en": "Filter by category",
+      "ar": "اختر صنفًا"
+    },
+    "categories": [
+      {
+        "key": "film",
+        "en": "Films",
+        "ar": "أفلام"
+      },
+      {
+        "key": "event",
+        "en": "Events",
+        "ar": "فعاليات"
+      },
+      {
+        "key": "ad",
+        "en": "Commercials",
+        "ar": "إعلانات"
+      },
+      {
+        "key": "aerial",
+        "en": "Aerial",
+        "ar": "تصوير جوي"
+      }
+    ],
+    "videos": [
+      {
+        "id": "cQJ_MIaJhyk",
+        "title": {
+          "en": "Scientists of Tomorrow Film",
+          "ar": "فيلم علماء الغد"
+        },
+        "category": "film"
+      },
+      {
+        "id": "8cUmQik153M",
+        "title": {
+          "en": "RealEstate Apartment Listing Film / Short-form",
+          "ar": "فيلم إعلاني لشقة عقارية - نسخة قصيرة"
+        },
+        "category": "ad"
+      },
+      {
+        "id": "3ZbP2S0rAgY",
+        "title": {
+          "en": "RealEstate Apartment Listing Film / Long-form",
+          "ar": "فيلم إعلاني لشقة عقارية - نسخة طويلة"
+        },
+        "category": "ad"
+      },
+      {
+        "id": "XuxBSgzehw0",
+        "title": {
+          "en": "Application project - AlJazeera Media Institute",
+          "ar": "مشروع تقديم - معهد الجزيرة الإعلامي"
+        },
+        "category": "film"
+      },
+      {
+        "id": "Q4eguuBPDmQ",
+        "title": {
+          "en": "We're All in This Together",
+          "ar": "كلنا في هذا معًا"
+        },
+        "category": "event"
+      },
+      {
+        "id": "HwHdv-2ch_8",
+        "title": {
+          "en": "Tahayya - Video clip",
+          "ar": "تحية - فيديو كليب"
+        },
+        "category": "event"
+      },
+      {
+        "id": "ekX8skInBiA",
+        "title": {
+          "en": "Dreamers - Stage Film",
+          "ar": "الحالمون - فيلم مسرحي"
+        },
+        "category": "event"
+      },
+      {
+        "id": "-Zy2KIuG08k",
+        "title": {
+          "en": "Biruni University Visit Film"
+        },
+        "category": "film"
+      },
+      {
+        "id": "hrTwargwkD4",
+        "title": {
+          "en": "Closing Ceremony"
+        },
+        "category": "film"
+      },
+      {
+        "id": "LcepOFvwCvA",
+        "title": {
+          "en": "School Scientists"
+        },
+        "category": "film"
+      },
+      {
+        "id": "bKpKQPOBulc",
+        "title": {
+          "en": "Ramadan Iftar Students"
+        },
+        "category": "film"
+      },
+      {
+        "id": "Yge5G7sqsTw",
+        "title": {
+          "en": "Ramadan Decor"
+        },
+        "category": "film"
+      },
+      {
+        "id": "Djaa75WGP5w",
+        "title": {
+          "en": "Ramadan Art"
+        },
+        "category": "film"
+      },
+      {
+        "id": "xqCblW_UZdk",
+        "title": {
+          "en": "Parents Meeting Event"
+        },
+        "category": "film"
+      },
+      {
+        "id": "PZOKTVy8qKw",
+        "title": {
+          "en": "On Campus and Online Learning Promo"
+        },
+        "category": "film"
+      },
+      {
+        "id": "mNW6MNC_X9w",
+        "title": {
+          "en": "Features Square 1x1"
+        },
+        "category": "film",
+        "shape": "square"
+      },
+      {
+        "id": "vdPTOnwOWfs",
+        "title": {
+          "en": "Graduates"
+        },
+        "category": "film"
+      },
+      {
+        "id": "0ZyRkqiNYac",
+        "title": {
+          "en": "Graduates Trend"
+        },
+        "category": "film"
+      },
+      {
+        "id": "K6SJxuma36Y",
+        "title": {
+          "en": "First School Day"
+        },
+        "category": "film"
+      },
+      {
+        "id": "6n4OSvI1DpI",
+        "title": {
+          "en": "Teknofest Trip"
+        },
+        "category": "film"
+      },
+      {
+        "id": "P2PV1nifPdo",
+        "title": {
+          "en": "Technology Olympiad RobotZone Event"
+        },
+        "category": "film"
+      },
+      {
+        "id": "gPxXLlJgSH8",
+        "title": {
+          "en": "Sultan Ahmed Masjid Trip"
+        },
+        "category": "film"
+      },
+      {
+        "id": "KdXg8vmH6tk",
+        "title": {
+          "en": "Student Council Elections"
+        },
+        "category": "film"
+      },
+      {
+        "id": "FTVNS8FM0e4",
+        "title": {
+          "en": "Sports Day Olympic Stadium"
+        },
+        "category": "film"
+      },
+      {
+        "id": "_BjzOyAzfjY",
+        "title": {
+          "en": "Seniors Portraits"
+        },
+        "category": "film"
+      },
+      {
+        "id": "LmugipcC7uU",
+        "title": {
+          "en": "Seniors Jackets"
+        },
+        "category": "film"
+      },
+      {
+        "id": "a28fkCPoU1Q",
+        "title": {
+          "en": "Seniors Emirgan 02"
+        },
+        "category": "film"
+      },
+      {
+        "id": "fA81PV0xN1Q",
+        "title": {
+          "en": "Seniors Emirgan 01"
+        },
+        "category": "film"
+      },
+      {
+        "id": "5yKMbRx7dQQ",
+        "title": {
+          "en": "Back to School Reel",
+          "ar": "ريل العودة إلى المدرسة"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
+        "id": "7WoM2gn54_M",
+        "title": {
+          "en": "School Reel",
+          "ar": "ريل المدرسة"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
+        "id": "8WD98ytNai4",
+        "title": {
+          "en": "Teachers Trend Reel",
+          "ar": "ريل ترند المعلمين"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
+        "id": "BaiTRVzlOn0",
+        "title": {
+          "en": "School Day Schedule Reel",
+          "ar": "ريل جدول اليوم الدراسي"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
+        "id": "SdR2_h8hg3s",
+        "title": {
+          "en": "Surveillance System Reel",
+          "ar": "ريل نظام المراقبة"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
+        "id": "dRVALBk0ioo",
+        "title": {
+          "en": "First Day Reel",
+          "ar": "ريل اليوم الأول"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
+        "id": "g1eXNH1T3xo",
+        "title": {
+          "en": "Staff Reel",
+          "ar": "ريل الكادر"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
+        "id": "mMR5mbvYcjs",
+        "title": {
+          "en": "Eid Reel",
+          "ar": "ريل العيد"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
+        "id": "reNuDa-4h-s",
+        "title": {
+          "en": "Seniors Reel"
+        },
+        "category": "event",
+        "format": "vertical"
+      }
+    ],
+    "reelsTitle": {
+      "en": "Reels",
+      "ar": "ريلز"
+    }
+  },
+  "skills": {
+    "title": {
+      "en": "Skills & tools",
+      "ar": "المهارات والأدوات"
+    },
+    "groups": [
+      {
+        "key": "core",
+        "title": {
+          "en": "Core Skills",
+          "ar": "المهارات الأساسية"
+        },
+        "items": [
+          {
+            "en": "Creative Direction",
+            "ar": "الإخراج الإبداعي"
+          },
+          {
+            "en": "Videography and Photography",
+            "ar": "التصوير الفوتوغرافي والفيديو"
+          },
+          {
+            "en": "Multi-Camera Production",
+            "ar": "الإنتاج متعدد الكاميرات"
+          },
+          {
+            "en": "Professional Post-Production",
+            "ar": "ما بعد الإنتاج الاحترافي"
+          },
+          {
+            "en": "Lighting and Audio",
+            "ar": "الإضاءة والصوت"
+          },
+          {
+            "en": "AI-Assisted Media Production",
+            "ar": "الإنتاج بأدوات الذكاء الاصطناعي"
+          },
+          {
+            "en": "Content Writing and Editing",
+            "ar": "كتابة المحتوى وتحريره"
+          }
+        ]
+      },
+      {
+        "key": "software",
+        "title": {
+          "en": "Software",
+          "ar": "البرامج"
+        },
+        "items": [
+          {
+            "en": "Final Cut Pro",
+            "ar": "Final Cut Pro"
+          },
+          {
+            "en": "Adobe Premiere",
+            "ar": "Adobe Premiere"
+          },
+          {
+            "en": "DaVinci Resolve",
+            "ar": "DaVinci Resolve"
+          },
+          {
+            "en": "Avid Media Composer",
+            "ar": "Avid Media Composer"
+          },
+          {
+            "en": "Affinity Photo",
+            "ar": "Affinity Photo"
+          },
+          {
+            "en": "Adobe Lightroom",
+            "ar": "Adobe Lightroom"
+          },
+          {
+            "en": "OBS Studio",
+            "ar": "OBS Studio"
+          },
+          {
+            "en": "vMix",
+            "ar": "vMix"
+          },
+          {
+            "en": "Microsoft Office Suite",
+            "ar": "Microsoft Office Suite"
+          },
+          {
+            "en": "Camtasia",
+            "ar": "Camtasia"
+          },
+          {
+            "en": "Celtx",
+            "ar": "Celtx"
+          },
+          {
+            "en": "Adobe Audition",
+            "ar": "Adobe Audition"
+          }
+        ]
+      },
+      {
+        "key": "ai",
+        "title": {
+          "en": "AI Tools",
+          "ar": "أدوات الذكاء الاصطناعي"
+        },
+        "items": [
+          {
+            "en": "Higgsfield",
+            "ar": "Higgsfield"
+          },
+          {
+            "en": "Runway",
+            "ar": "Runway"
+          },
+          {
+            "en": "Kling",
+            "ar": "Kling"
+          },
+          {
+            "en": "Veo",
+            "ar": "Veo"
+          },
+          {
+            "en": "Sora",
+            "ar": "Sora"
+          },
+          {
+            "en": "Nano Banana",
+            "ar": "Nano Banana"
+          },
+          {
+            "en": "ImageFX",
+            "ar": "ImageFX"
+          },
+          {
+            "en": "ElevenLabs",
+            "ar": "ElevenLabs"
+          },
+          {
+            "en": "CapCut AI",
+            "ar": "CapCut AI"
+          },
+          {
+            "en": "Canva AI",
+            "ar": "Canva AI"
+          },
+          {
+            "en": "Claude",
+            "ar": "Claude"
+          },
+          {
+            "en": "ChatGPT",
+            "ar": "ChatGPT"
+          },
+          {
+            "en": "Gemini",
+            "ar": "Gemini"
+          },
+          {
+            "en": "DeepSeek",
+            "ar": "DeepSeek"
+          },
+          {
+            "en": "Seedance",
+            "ar": "Seedance"
+          },
+          {
+            "en": "Suno",
+            "ar": "Suno"
+          }
+        ]
+      }
+    ]
+  },
+  "education": {
+    "title": {
+      "en": "Education",
+      "ar": "المؤهلات العلمية"
+    },
+    "entries": [
+      {
+        "title": {
+          "en": "Diploma in media training",
+          "ar": "دبلوم التدريب الإعلامي"
+        },
+        "org": {
+          "en": "Al Jazeera Media Training Center",
+          "ar": "مركز الجزيرة للتدريب"
+        },
+        "year": "2016"
+      },
+      {
+        "title": {
+          "en": "Bachelor's degree",
+          "ar": "درجة البكالوريوس"
+        },
+        "org": {
+          "en": "Cairo University",
+          "ar": "جامعة القاهرة"
+        },
+        "year": "2014"
+      }
+    ]
+  },
+  "ui": {
+    "watch": {
+      "en": "Watch",
+      "ar": "شاهد"
+    },
+    "close": {
+      "en": "Close",
+      "ar": "إغلاق"
+    },
+    "empty": {
+      "en": "Nothing in this category yet.",
+      "ar": "لا أعمال في هذا الصنف بعد."
+    },
+    "noVideo": {
+      "en": "This work has no video link yet.",
+      "ar": "لم يُضف رابط هذا العمل بعد."
+    },
+    "skip": {
+      "en": "Skip to works",
+      "ar": "تجاوز إلى الأعمال"
+    },
+    "nav": {
+      "en": "Sections",
+      "ar": "الأقسام"
+    },
+    "filterGroup": {
+      "en": "Filter works by category",
+      "ar": "تصفية الأعمال بالصنف"
+    },
+    "toWorks": {
+      "en": "To the works",
+      "ar": "إلى الأعمال"
+    },
+    "langSwitch": {
+      "en": "Switch language",
+      "ar": "تبديل اللغة"
+    },
+    "whatsapp": {
+      "en": "Message me on WhatsApp",
+      "ar": "راسلني على واتساب"
+    }
+  }
+}
