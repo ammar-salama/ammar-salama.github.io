@@ -177,30 +177,84 @@
     onScroll();
   }
 
-  /* ---------- زر واتساب لا يغطّي عنوان عمل ---------- */
+  /* ---------- الأزرار العائمة ---------- */
+  /* الأزرار العائمة: تختفي أثناء التمرير، وتعود بعد توقّفه بنحو ثانية،
+     ولا تعود إن كان مكانها فوق نص. القياس على مستطيلات النص الفعلية لا على صناديق البطاقات. */
+  /* فحص النص الحقيقي تحت الزر: كل عقدة نص ظاهرة، لا صناديق البطاقات */
+  function fabTextHit(r) {
+    if (!document.createTreeWalker || !document.createRange) return false;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      var pe = n.parentElement;
+      if (!pe || pe.closest('.wa-fab,script,style,noscript,[hidden]')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    } });
+    var rg = document.createRange(), n;
+    while ((n = walker.nextNode())) {
+      rg.selectNodeContents(n);
+      var rects = rg.getClientRects();
+      for (var i = 0; i < rects.length; i++) {
+        var t = rects[i];
+        if (t.width > 1 && t.height > 1 &&
+            !(t.right < r.left || t.left > r.right || t.bottom < r.top || t.top > r.bottom)) return true;
+      }
+    }
+    return false;
+  }
   function initWaFab() {
     var fabs = Array.prototype.slice.call(document.querySelectorAll('.wa-fab'));
     if (!fabs.length) return;
-    var ticking = false;
-    function check() {
+    var timer = null, ticking = false;
+    function imagesReady() {
+      var imgs = document.querySelectorAll('img'), vh = window.innerHeight;
+      for (var i = 0; i < imgs.length; i++) {
+        var r = imgs[i].getBoundingClientRect();
+        if (r.bottom > -240 && r.top < vh + 240 && !imgs[i].complete) return false;
+      }
+      return true;
+    }
+    function settle(block) {
       ticking = false;
-      var names = document.querySelectorAll('.card-title, .card-meta');
       fabs.forEach(function (fab) {
         if (fab.hidden) return;
         var r = fab.getBoundingClientRect();
         if (!r.width) return;
-        var hit = false;
-        for (var i = 0; i < names.length; i++) {
-          var t2 = names[i].getBoundingClientRect();
-          if (t2.width && t2.height &&
-              !(t2.right < r.left || t2.left > r.right || t2.bottom < r.top || t2.top > r.bottom)) { hit = true; break; }
-        }
-        fab.classList.toggle('is-away', hit);
+        fab.classList.toggle('is-away', !!block || fabTextHit(r));
       });
     }
-    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
+    function onScroll() {
+      fabs.forEach(function (fab) { fab.classList.add('is-scrolling'); });
+      if (ticking) { clearTimeout(timer); }
+      else { ticking = true; }
+      clearTimeout(timer);
+      timer = setTimeout(function () { finish(0); }, 900);
+    }
+    // لا تُعرض الأزرار قبل أن تستقر الصور البطيئة، كي لا يزحف نص تحتها بعد ظهورها
+    function finish(tries) {
+      var block = !imagesReady() && tries < 3;
+      settle(block);
+      if (block) { timer = setTimeout(function () { finish(tries + 1); }, 400); }
+      else { fabs.forEach(function (fab) { fab.classList.remove('is-scrolling'); }); }
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    // الصور البطيئة تغيّر الارتفاع بعد التمرير، فيُعاد الفحص عند كل تحميل صورة
+    document.addEventListener('load', function (e) {
+      if (e.target && e.target.tagName === 'IMG') settle();
+    }, true);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () { if (!ticking) settle(); }).observe(document.body);
+    }
+    // حارس أثناء السكون: الصور البطيئة قد تزحزح النص تحت الزر بعد توقّف التمرير
+    setInterval(function () {
+      if (document.hidden || ticking) return;
+      fabs.forEach(function (fab) {
+        if (fab.hidden || fab.classList.contains('is-away')) return;
+        var r = fab.getBoundingClientRect();
+        if (!r.width) return;
+        if (fabTextHit(r)) fab.classList.add('is-away');
+      });
+    }, 300);
     onScroll();
   }
 
