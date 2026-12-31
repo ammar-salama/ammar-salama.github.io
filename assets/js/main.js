@@ -10,6 +10,28 @@
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   var LANG_KEY = 'ammar-lang';
 
+  // ?lang=ar / ?lang=en يفتحان النسخة مباشرة، والتبديل يحدّث الرابط
+  function urlLang() {
+    try { return (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); } catch (e) { return ''; }
+  }
+  function syncUrl() {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('lang', state.lang);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+  }
+  // الخطوط العربية تُحمَّل في العربية وحدها
+  var fontsLoaded = false;
+  function loadArabicFonts() {
+    if (state.lang !== 'ar' || fontsLoaded) return;
+    fontsLoaded = true;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'assets/css/arabic-fonts.css';
+    document.head.appendChild(l);
+  }
+
   var state = { c: null, lang: 'en', filter: 'all', openCard: null, slides: [], slideIndex: 0, slideTimer: null, heroInterval: 6000 };
 
   /* ---------- helpers ---------- */
@@ -44,7 +66,11 @@
     html.setAttribute('data-lang', state.lang);
     html.setAttribute('lang', state.lang);
     html.setAttribute('dir', state.lang === 'ar' ? 'rtl' : 'ltr');
-    if (save) { try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {} }
+    if (save) {
+      try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {}
+      syncUrl();
+    }
+    loadArabicFonts();
     var c = state.c;
     if (!c) return;
     document.title = pick(c.hero.name) + ' — ' + pick(c.hero.role);
@@ -61,7 +87,7 @@
     var toggle = document.getElementById('langToggle');
     if (toggle) toggle.setAttribute('aria-label', pick(c.ui.langSwitch));
     var skip = document.getElementById('skip');
-    if (skip) skip.setAttribute('aria-label', pick(c.ui.skip));
+    if (skip) { skip.textContent = pick(c.ui.skip); skip.setAttribute('aria-label', pick(c.ui.skip)); }
     var wa = document.getElementById('waFab');
     if (wa) wa.setAttribute('aria-label', pick(c.ui.whatsapp));
     var cl = document.getElementById('cursorLabel');
@@ -151,6 +177,31 @@
     onScroll();
   }
 
+  /* ---------- زر واتساب لا يغطّي عنوان عمل ---------- */
+  function initWaFab() {
+    var fab = document.getElementById('waFab');
+    if (!fab) return;
+    var ticking = false;
+    function check() {
+      ticking = false;
+      if (fab.hidden) return;
+      var r = fab.getBoundingClientRect();
+      if (!r.width) return;
+      var hit = false;
+      var names = document.querySelectorAll('.card-title, .card-meta');
+      for (var i = 0; i < names.length; i++) {
+        var t2 = names[i].getBoundingClientRect();
+        if (t2.width && t2.height &&
+            !(t2.right < r.left || t2.left > r.right || t2.bottom < r.top || t2.top > r.bottom)) { hit = true; break; }
+      }
+      fab.classList.toggle('is-away', hit);
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+  }
+
   /* ---------- قائمة الجوال ---------- */
   function initMenu() {
     var btn = document.getElementById('menuBtn');
@@ -192,8 +243,21 @@
       if (panel.contains(e.target) || btn.contains(e.target)) return;
       close();
     });
+    function focusables() {
+      return Array.prototype.slice.call(panel.querySelectorAll('a,button'))
+        .filter(function (n) { return !n.disabled && n.offsetParent !== null; });
+    }
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !panel.hidden) { close(); btn.focus({ preventScroll: true }); }
+      if (panel.hidden) return;
+      if (e.key === 'Escape') { close(); btn.focus({ preventScroll: true }); return; }
+      if (e.key !== 'Tab') return;
+      var f = focusables();
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1], active = document.activeElement;
+      // إن خرج التركيز من اللوحة لأي سبب، أعده إلى أولها
+      if (!panel.contains(active)) { e.preventDefault(); first.focus({ preventScroll: true }); return; }
+      if (e.shiftKey && active === first) { e.preventDefault(); last.focus({ preventScroll: true }); }
+      else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus({ preventScroll: true }); }
     });
     if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);
     place();
@@ -370,7 +434,7 @@
     var cover = el('span', 'cover');
     var art = el('span', 'cover-art');
     var img = el('img', 'cover-img');
-    img.alt = pick(video.title);
+    img.alt = (video.title && video.title.en) || '';
     img.loading = 'lazy';
     img.decoding = 'async';
     var yt = parseYouTube(video.id);
@@ -415,31 +479,22 @@
     var close = el('button', 'pb-btn pb-close', '✕');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
-    var ytLink = el('a', 'pb-btn pb-yt');
-    ytLink.href = 'https://www.youtube.com/watch?v=' + (yt.id || '');
-    ytLink.target = '_blank';
-    ytLink.rel = 'noopener noreferrer';
-    ytLink.setAttribute('aria-label', 'Watch on YouTube');
-    ytLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8 8M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     setPlayIcon(playBtn, true);
     setMuteIcon(muteBtn, false);
     bar.appendChild(playBtn);
     bar.appendChild(muteBtn);
     bar.appendChild(expandBtn);
     bar.appendChild(close);
-    bar.appendChild(ytLink);
     wrap.appendChild(player);
     wrap.appendChild(bar);
 
     // العنوان ليس ظاهرًا على البطاقة، لكنه اسم الزر لقارئ الشاشة ونص بديل للصورة
+    // عناوين الأعمال بالإنجليزية في اللغتين: لا عنوان عربي على الصفحة
     var cleanT = cleanTitle(video.title);
-    // لا نؤلّف عنوانًا عربيًا: إن غاب يظهر العنوان الأصلي كما هو
-    if (cleanT && !cleanT.ar) cleanT = { en: cleanT.en, ar: cleanT.en };
-    var label = pick(cleanT) || '';
+    var label = (cleanT && cleanT.en) || '';
     btn.setAttribute('aria-label', label);
     var meta = el('span', 'card-meta');
-    var title = el('span', 'card-title');
-    title.appendChild(both(cleanT));
+    var title = el('span', 'card-title', label);
     meta.appendChild(title);
 
     btn.appendChild(cover);
@@ -890,10 +945,13 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (c) {
         state.c = c;
-        state.lang = stored === 'ar' || stored === 'en' ? stored : ((c.meta && c.meta.defaultLang) || 'en');
+        var u = urlLang();
+        state.lang = (u === 'ar' || u === 'en') ? u : (stored === 'ar' || stored === 'en' ? stored : ((c.meta && c.meta.defaultLang) || 'en'));
+        if (u === 'ar' || u === 'en') { try { localStorage.setItem(LANG_KEY, u); } catch (e) {} }
         render();
         document.documentElement.setAttribute('data-ready', '1');
         initHead();
+        initWaFab();
         initMenu();
         watchYtMessages();
         initCursor();

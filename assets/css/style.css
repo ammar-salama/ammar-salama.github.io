@@ -3,21 +3,7 @@
    خطوط محلية، بلا مكتبات خارجية. عربي/إنجليزي مع RTL كامل.
    ========================================================================== */
 
-@font-face{
-  font-family:'Droid Arabic Kufi';
-  src:url('../fonts/kufi.woff2') format('woff2');
-  font-weight:700;font-style:normal;font-display:swap;
-}
-@font-face{
-  font-family:'DG 3asomy';
-  src:url('../fonts/thin.woff2') format('woff2');
-  font-weight:400;font-style:normal;font-display:swap;
-}
-@font-face{
-  font-family:'Noto Naskh Arabic';
-  src:url('../fonts/naskh.woff2') format('woff2');
-  font-weight:400 700;font-style:normal;font-display:swap;
-}
+/* الخطوط العربية في assets/css/arabic-fonts.css، تُحمَّل للعربية وحدها */
 
 :root{
   --bg:#0d0c0a;
@@ -77,6 +63,7 @@ h1,h2,h3,p{margin:0}
   font-family:var(--naskh);transition:inset-block-start .2s;
 }
 .skip:focus-visible{inset-block-start:16px}
+.skip:empty{display:none}
 
 :focus-visible{outline:2px solid var(--stone);outline-offset:3px}
 
@@ -738,6 +725,7 @@ html:not([data-ready]) body{visibility:hidden}
   will-change:transform;
 }
 .wa-fab:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.wa-fab.is-away{opacity:0;pointer-events:none;transform:translateY(10px)}
 .wa-fab .wa-glyph{display:inline-flex;align-items:center;justify-content:center}
 .wa-fab .wa-glyph svg{width:31px;height:31px;fill:#25D366}
 .wa-fab .wa-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

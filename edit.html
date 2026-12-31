@@ -194,6 +194,7 @@
     dirty:   { en: 'Unsaved changes.', ar: 'تغييرات غير محفوظة.' },
     clean:   { en: 'All changes saved.', ar: 'كل التغييرات محفوظة.' },
     noAr:    { en: '(no Arabic — click to add)', ar: '(بلا عربي — اضغط للإضافة)' },
+    notConn: { en: 'Not connected to GitHub yet — paste a token to start.', ar: 'غير متصل بـGitHub بعد — الصق المفتاح للبدء.' },
     missAr:  { en: 'Arabic missing', ar: 'العربي ناقص' },
     secHero: { en: 'Hero', ar: 'الواجهة' },
     secSum:  { en: 'Summary', ar: 'النبذة' },
@@ -263,7 +264,10 @@
     $('saveBtn').textContent = t('save');
     $('reloadBtn').textContent = t('reload');
     if (state.data) { countText(); render(); }
-    if (!state.busy) setStatus(state.dirty ? t('dirty') : t('clean'), state.dirty ? '' : 'ok');
+    if (!state.busy) {
+      if (!state.data) { setStatus(t('notConn')); $('saveBtn').disabled = true; }
+      else setStatus(state.dirty ? t('dirty') : t('clean'), state.dirty ? '' : 'ok');
+    }
   }
 
   function countText() {
@@ -316,6 +320,7 @@
       .catch(function (err) {
         state.busy = false;
         var msg = String((err && err.message) || err);
+        $('saveBtn').disabled = true;
         setStatus(msg === 'auth' ? t('badTok') : t('loadErr') + msg, 'err');
         if (msg === 'auth') showGate();
       });
@@ -549,7 +554,6 @@
 
       var names = el('div', 'names');
       names.appendChild(nameButton(v, 'en'));
-      names.appendChild(nameButton(v, 'ar'));
 
       var acts = el('div', 'acts');
       acts.appendChild(iconBtn('up', '↑', t('up'), i === 0, function () { move(i, -1); }));
@@ -566,22 +570,21 @@
     bindDrag();
   }
 
+  // عنوان العمل بالإنجليزية في اللغتين: لا عنوان عربي على الصفحة ولا في اللوحة
   function nameButton(v, lang) {
     var b = el('button', 'name ' + lang);
     b.type = 'button';
-    var txt = (v.title && v.title[lang]) || '';
-    if (!txt && lang === 'ar') { b.classList.add('missing'); txt = t('noAr'); }
-    b.textContent = txt || (v.title && v.title.en) || v.id;
+    b.textContent = (v.title && v.title.en) || v.id;
     b.addEventListener('click', function () { editName(b, v, lang); });
     return b;
   }
 
   function editName(btn, v, lang) {
     if (btn.querySelector('input')) return;
-    var current = (v.title && v.title[lang]) || '';
+    var current = (v.title && v.title.en) || '';
     var input = el('input');
     input.type = 'text'; input.value = current;
-    input.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    input.setAttribute('dir', 'ltr');
     btn.textContent = ''; btn.appendChild(input);
     input.focus(); input.select();
     var done = false;
@@ -591,12 +594,10 @@
       var val = input.value.trim();
       if (keep && val !== current) {
         v.title = v.title || {};
-        v.title[lang] = val;
+        v.title.en = val;
         markDirty(true);
       }
-      var now = (v.title && v.title[lang]) || '';
-      if (!now && lang === 'ar') { btn.classList.add('missing'); btn.textContent = t('noAr'); }
-      else { btn.classList.remove('missing'); btn.textContent = now || (v.title && v.title.en) || v.id; }
+      btn.textContent = (v.title && v.title.en) || v.id;
     }
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); commit(true); }
