@@ -50,6 +50,8 @@
     document.title = pick(c.hero.name) + ' — ' + pick(c.hero.role);
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', pick(c.summary.text).slice(0, 180));
+    var about = document.getElementById('summary');
+    if (about) about.setAttribute('aria-label', pick(c.summary.title));
     var nav = document.getElementById('siteNav');
     if (nav) nav.setAttribute('aria-label', pick(c.ui.nav));
     var mnav = document.getElementById('mobileNav');
@@ -198,6 +200,11 @@
   }
 
   /* ---------- hero ---------- */
+  /* مسار أيقونة واتساب نفسه المستخدم في الزر الثابت */
+  function waGlyphSvg() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.05-.52-.099-.148-.669-1.611-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.488"/></svg>';
+  }
+
   function buildHero(c) {
     var sec = el('section', 'hero');
     sec.id = 'hero';
@@ -212,23 +219,6 @@
     var line = el('p', 'hero-line reveal'); line.appendChild(both(c.hero.line));
     inner.appendChild(eyebrow); inner.appendChild(name); inner.appendChild(line);
 
-    var contact = el('div', 'hero-contact reveal');
-    var mail = el('a', 'hero-link mag');
-    mail.href = 'mailto:' + c.hero.email;
-    mail.appendChild(el('span', 'k', 'Email'));
-    mail.appendChild(el('span', 'v', c.hero.email));
-    mail.setAttribute('dir', 'ltr');
-    if (c.hero.whatsapp) {
-      var wa = el('a', 'hero-link mag');
-      wa.href = 'https://wa.me/' + digits(c.hero.whatsapp);
-      wa.target = '_blank'; wa.rel = 'noopener noreferrer';
-      var k = el('span', 'k'); k.appendChild(both(c.hero.whatsappLabel)); wa.appendChild(k);
-      var v = el('span', 'v', c.hero.whatsapp); v.setAttribute('dir', 'ltr'); wa.appendChild(v);
-      contact.appendChild(wa);
-    }
-    // البريد تحت واتساب لا بجانبه
-    contact.appendChild(mail);
-    inner.appendChild(contact);
     sec.appendChild(inner);
 
     var cue = el('a', 'scroll-cue');
@@ -306,11 +296,8 @@
       lede.appendChild(box);
     });
     wrap.appendChild(lede);
-    // عنوان القسم في آخر المقطع، بين خطين أفقيين
-    var foot = el('div', 'sec-foot reveal');
-    var h2 = el('h2', 'sec-title'); h2.appendChild(both(c.summary.title));
-    foot.appendChild(h2);
-    wrap.appendChild(foot);
+    // العنوان لم يبق ظاهرًا: النص بين خطّي القسم، والاسم للتنقل وقارئ الشاشة
+    wrap.appendChild(el('div', 'sec-rule'));
     sec.appendChild(wrap);
     return sec;
   }
@@ -811,8 +798,47 @@
     return sec;
   }
 
+  /* ---------- تواصل ---------- */
+  function buildContact(c) {
+    var sec = el('section', 'contact');
+    sec.id = 'contact';
+    var head = el('div', 'sec-head reveal');
+    var h2 = el('h2', 'sec-title'); h2.appendChild(both(c.contact.title)); head.appendChild(h2);
+    sec.appendChild(head);
+
+    var labels = (c.contact && c.contact.labels) || {};
+    var list = el('ul', 'contact-list');
+    if (c.hero.whatsapp) {
+      var li = el('li', 'reveal');
+      var a = el('a', 'contact-item mag');
+      a.href = 'https://wa.me/' + digits(c.hero.whatsapp);
+      a.target = '_blank'; a.rel = 'noopener noreferrer';
+      var ico = el('span', 'contact-ico contact-ico--wa');
+      ico.setAttribute('aria-hidden', 'true');
+      ico.innerHTML = waGlyphSvg();
+      var k = el('span', 'k'); k.appendChild(both(labels.whatsapp || c.hero.whatsappLabel));
+      var v = el('span', 'v', c.hero.whatsapp); v.setAttribute('dir', 'ltr');
+      a.appendChild(ico); a.appendChild(k); a.appendChild(v);
+      li.appendChild(a); list.appendChild(li);
+    }
+    if (c.hero.email) {
+      var li2 = el('li', 'reveal');
+      var a2 = el('a', 'contact-item mag');
+      a2.href = 'mailto:' + c.hero.email;
+      var ico2 = el('span', 'contact-ico');
+      ico2.setAttribute('aria-hidden', 'true');
+      ico2.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.75" y="5.5" width="18.5" height="13" rx="2.2"/><path d="M3.6 6.9 12 12.9l8.4-6"/></svg>';
+      var k2 = el('span', 'k'); k2.appendChild(both(labels.email || { en: 'Email', ar: 'البريد الإلكتروني' }));
+      var v2 = el('span', 'v', c.hero.email); v2.setAttribute('dir', 'ltr');
+      a2.appendChild(ico2); a2.appendChild(k2); a2.appendChild(v2);
+      li2.appendChild(a2); list.appendChild(li2);
+    }
+    sec.appendChild(list);
+    return sec;
+  }
+
   /* ---------- shell ---------- */
-  var BUILDERS = { hero: buildHero, summary: buildSummary, works: buildWorks, skills: buildSkills, education: buildEducation };
+  var BUILDERS = { hero: buildHero, summary: buildSummary, works: buildWorks, skills: buildSkills, education: buildEducation, contact: buildContact };
   function isRenderable(s) { return s && (BUILDERS[s.key] || s.type === 'custom'); }
   function onSections(c) { return (c.sections || []).filter(function (s) { return s.on !== false && isRenderable(s); }); }
   function nextSectionId(c, key) {
@@ -870,7 +896,7 @@
       wa.setAttribute('aria-label', 'WhatsApp');
       var waLabel = el('span', 'wa-label', 'WhatsApp');
       var glyph = el('span', 'wa-glyph');
-      glyph.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.05-.52-.099-.148-.669-1.611-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.488"/></svg>';
+      glyph.innerHTML = waGlyphSvg();
       wa.replaceChildren(glyph, waLabel);
     } else { wa.hidden = true; }
 

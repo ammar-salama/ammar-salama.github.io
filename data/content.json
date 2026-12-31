@@ -28,6 +28,10 @@
     {
       "key": "education",
       "on": true
+    },
+    {
+      "key": "contact",
+      "on": true
     }
   ],
   "hero": {
@@ -398,15 +402,6 @@
         "format": "vertical"
       },
       {
-        "id": "g1eXNH1T3xo",
-        "title": {
-          "en": "Staff Reel",
-          "ar": "ريل الكادر"
-        },
-        "category": "event",
-        "format": "vertical"
-      },
-      {
         "id": "mMR5mbvYcjs",
         "title": {
           "en": "Eid Reel",
@@ -674,6 +669,22 @@
     "whatsapp": {
       "en": "Message me on WhatsApp",
       "ar": "راسلني على واتساب"
+    }
+  },
+  "contact": {
+    "title": {
+      "en": "Contact",
+      "ar": "تواصل"
+    },
+    "labels": {
+      "whatsapp": {
+        "en": "WhatsApp",
+        "ar": "واتساب"
+      },
+      "email": {
+        "en": "Email",
+        "ar": "البريد الإلكتروني"
+      }
     }
   }
 }
