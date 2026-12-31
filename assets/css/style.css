@@ -98,6 +98,7 @@ html.has-cursor .cursor{display:grid}
   transition:padding .4s var(--ease),background-color .4s var(--ease),border-color .4s var(--ease),backdrop-filter .4s;
   border-block-end:1px solid transparent;
 }
+.site-head:not(.is-stuck){background:linear-gradient(to bottom,rgba(13,12,10,.78) 0%,rgba(13,12,10,.42) 55%,rgba(13,12,10,0) 100%)}
 .site-head.is-stuck{
   padding-block:14px;
   background:rgba(13,12,10,.78);
@@ -203,7 +204,7 @@ html[dir="ltr"] .slide{--from:inset(0 100% 0 0)}
 .hero-veil{
   position:absolute;inset:0;z-index:-1;
   background:
-    linear-gradient(to top,rgba(13,12,10,.92) 0%,rgba(13,12,10,.62) 26%,rgba(13,12,10,.10) 62%,rgba(13,12,10,.34) 100%),
+    linear-gradient(to top,rgba(13,12,10,.92) 0%,rgba(13,12,10,.62) 26%,rgba(13,12,10,.10) 58%,rgba(13,12,10,.66) 100%),
     radial-gradient(120% 100% at 50% 50%,transparent 40%,rgba(13,12,10,.55) 100%);
 }
 .hero-inner{max-width:var(--maxw);width:100%;margin:0 auto;display:grid;gap:clamp(14px,2.2vh,26px)}
