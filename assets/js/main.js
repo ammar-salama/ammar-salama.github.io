@@ -925,8 +925,10 @@
 
     var foot = document.getElementById('foot');
     var yr = (c.meta && c.meta.year) || new Date().getFullYear();
+    var since = (c.meta && c.meta.since);
+    var yl = since ? (since + '\u2013' + yr) : String(yr);
     var copy = el('span');
-    copy.appendChild(both({ en: '© ' + yr + ' ' + (c.hero.name.en || ''), ar: '© ' + yr + ' ' + (c.hero.name.ar || '') }));
+    copy.appendChild(both({ en: '© ' + yl + ' ' + (c.hero.name.en || ''), ar: '© ' + yl + ' ' + (c.hero.name.ar || '') }));
     foot.replaceChildren(copy);
 
     applyLang(state.lang, false);

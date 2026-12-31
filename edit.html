@@ -224,6 +224,7 @@
     fReels:  { en: 'Reels row title', ar: 'عنوان صف الريلز' },
     fSiteName:{ en: 'Site name (header)', ar: 'اسم الموقع (الترويسة)' },
     fYear2:  { en: 'Copyright year', ar: 'سنة الحقوق' },
+    fYearFrom:{ en: 'Copyright from', ar: 'الحقوق من سنة' },
     fWatch:  { en: 'Card hover label', ar: 'تسمية المؤشر' },
     fClose:  { en: 'Close button', ar: 'زر الإغلاق' },
     fEmpty:  { en: 'Empty state', ar: 'لا أعمال' },
@@ -528,6 +529,7 @@
     /* General */
     var gen = section('general', 'secGen');
     gen.body.appendChild(pairField(['meta', 'siteName'], 'fSiteName'));
+    gen.body.appendChild(textField(['meta', 'since'], 'fYearFrom', { ltr: true }));
     gen.body.appendChild(textField(['meta', 'year'], 'fYear2', { ltr: true }));
     host.appendChild(gen.root);
 
