@@ -672,8 +672,10 @@
     });
     var shown = 0, shownVertical = 0;
     document.querySelectorAll('.works .card').forEach(function (card) {
-      var on = key === 'all'
-        || (key === 'reels' ? card.classList.contains('card--vertical') : card.getAttribute('data-cat') === key);
+      var isV = card.classList.contains('card--vertical');
+      // شريحة صنف تعرض الأعمال الأفقية وحدها؛ الريلز لها شريحتها و«الكل»
+      var on = key === 'all' ? true
+        : (key === 'reels' ? isV : (!isV && card.getAttribute('data-cat') === key));
       card.hidden = !on;
       if (on) { shown++; if (card.classList.contains('card--vertical')) shownVertical++; }
     });

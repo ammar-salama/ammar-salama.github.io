@@ -118,19 +118,24 @@
         "ar": "أفلام"
       },
       {
+        "key": "promo",
+        "en": "Commercials & Promos",
+        "ar": "إعلانات وترويج"
+      },
+      {
         "key": "event",
         "en": "Events",
         "ar": "فعاليات"
       },
       {
-        "key": "ad",
-        "en": "Commercials",
-        "ar": "إعلانات"
+        "key": "stage",
+        "en": "Stage & Music",
+        "ar": "مسرح وموسيقى"
       },
       {
-        "key": "aerial",
-        "en": "Aerial",
-        "ar": "تصوير جوي"
+        "key": "portrait",
+        "en": "Portraits",
+        "ar": "بورتريه"
       }
     ],
     "videos": [
@@ -148,7 +153,7 @@
           "en": "RealEstate Apartment Listing Film / Short-form",
           "ar": "فيلم إعلاني لشقة عقارية - نسخة قصيرة"
         },
-        "category": "ad"
+        "category": "promo"
       },
       {
         "id": "3ZbP2S0rAgY",
@@ -156,7 +161,7 @@
           "en": "RealEstate Apartment Listing Film / Long-form",
           "ar": "فيلم إعلاني لشقة عقارية - نسخة طويلة"
         },
-        "category": "ad"
+        "category": "promo"
       },
       {
         "id": "XuxBSgzehw0",
@@ -172,7 +177,7 @@
           "en": "We're All in This Together",
           "ar": "كلنا في هذا معًا"
         },
-        "category": "event"
+        "category": "stage"
       },
       {
         "id": "HwHdv-2ch_8",
@@ -180,7 +185,7 @@
           "en": "Tahayya - Video clip",
           "ar": "تحية - فيديو كليب"
         },
-        "category": "event"
+        "category": "stage"
       },
       {
         "id": "ekX8skInBiA",
@@ -188,7 +193,7 @@
           "en": "Dreamers - Stage Film",
           "ar": "الحالمون - فيلم مسرحي"
         },
-        "category": "event"
+        "category": "stage"
       },
       {
         "id": "-Zy2KIuG08k",
@@ -202,56 +207,56 @@
         "title": {
           "en": "Closing Ceremony"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "LcepOFvwCvA",
         "title": {
           "en": "School Scientists"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "bKpKQPOBulc",
         "title": {
           "en": "Ramadan Iftar Students"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "Yge5G7sqsTw",
         "title": {
           "en": "Ramadan Decor"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "Djaa75WGP5w",
         "title": {
           "en": "Ramadan Art"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "xqCblW_UZdk",
         "title": {
           "en": "Parents Meeting Event"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "PZOKTVy8qKw",
         "title": {
           "en": "On Campus and Online Learning Promo"
         },
-        "category": "film"
+        "category": "promo"
       },
       {
         "id": "mNW6MNC_X9w",
         "title": {
           "en": "Features Square 1x1"
         },
-        "category": "film",
+        "category": "promo",
         "shape": "square"
       },
       {
@@ -259,84 +264,84 @@
         "title": {
           "en": "Graduates"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "0ZyRkqiNYac",
         "title": {
           "en": "Graduates Trend"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "K6SJxuma36Y",
         "title": {
           "en": "First School Day"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "6n4OSvI1DpI",
         "title": {
           "en": "Teknofest Trip"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "P2PV1nifPdo",
         "title": {
           "en": "Technology Olympiad RobotZone Event"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "gPxXLlJgSH8",
         "title": {
           "en": "Sultan Ahmed Masjid Trip"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "KdXg8vmH6tk",
         "title": {
           "en": "Student Council Elections"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "FTVNS8FM0e4",
         "title": {
           "en": "Sports Day Olympic Stadium"
         },
-        "category": "film"
+        "category": "event"
       },
       {
         "id": "_BjzOyAzfjY",
         "title": {
           "en": "Seniors Portraits"
         },
-        "category": "film"
+        "category": "portrait"
       },
       {
         "id": "LmugipcC7uU",
         "title": {
           "en": "Seniors Jackets"
         },
-        "category": "film"
+        "category": "portrait"
       },
       {
         "id": "a28fkCPoU1Q",
         "title": {
           "en": "Seniors Emirgan 02"
         },
-        "category": "film"
+        "category": "portrait"
       },
       {
         "id": "fA81PV0xN1Q",
         "title": {
           "en": "Seniors Emirgan 01"
         },
-        "category": "film"
+        "category": "portrait"
       },
       {
         "id": "5yKMbRx7dQQ",
