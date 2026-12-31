@@ -259,6 +259,7 @@ main > section{position:relative;scroll-margin-top:84px}
   max-width:var(--maxw);margin-inline:auto;
 }
 .works{padding:clamp(48px,7vh,84px) var(--pad) clamp(32px,4.5vh,60px)}
+.works .grid{margin-block-start:clamp(24px,3.4vh,40px)}
 .sec-foot{
   display:flex;align-items:center;justify-content:center;
   padding-block:clamp(14px,2.4vh,22px);

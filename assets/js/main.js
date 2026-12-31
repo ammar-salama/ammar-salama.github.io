@@ -397,9 +397,7 @@
     cover.appendChild(art);
     cover.appendChild(el('span', 'cover-frame'));
     cover.appendChild(el('span', 'cover-num', pad2(index + 1)));
-    var tag = el('span', 'cover-tag');
-    tag.appendChild(both(catLabel(c.works.categories, video.category)));
-    cover.appendChild(tag);
+    // وسم الصنف على المصغّرة أُزيل: المصغّرة تكفي لتمييز النوع
 
     // شريط تحكمنا تحت الإطار، خارج مساحة الفيديو تمامًا.
     // controls=0 يخفي أزرار يوتيوب، والتحكم يمر عبر IFrame Player API بالرسائل.
@@ -589,37 +587,7 @@
     head.appendChild(h2);
     sec.appendChild(head);
 
-    var filters = el('div', 'filters reveal');
-    filters.setAttribute('role', 'group');
-    filters.setAttribute('aria-label', pick(c.ui.filterGroup));
-    var note = el('p', 'sec-note'); note.appendChild(both(c.works.note)); filters.appendChild(note);
-    // لا تُعرض شريحة تصنيف لا يحمل أي عمل، وإلا أعطت فلترًا فارغًا
-    var allWorks = c.works.videos || [];
-    var present = {};
-    allWorks.forEach(function (v) { present[v.category || 'other'] = true; });
-    var hasVertical = allWorks.some(function (v) { return v.format === 'vertical'; });
-    var cats = [{ key: 'all', en: 'All', ar: 'الكل' }].concat((c.works.categories || []).filter(function (cat) {
-      return present[cat.key];
-    }));
-    cats.forEach(function (cat) {
-      var b = el('button', 'chip mag');
-      b.type = 'button';
-      b.appendChild(both(cat));
-      b.setAttribute('data-cat', cat.key);
-      b.setAttribute('aria-pressed', cat.key === 'all' ? 'true' : 'false');
-      b.addEventListener('click', function () { setFilter(b, cat.key); });
-      filters.appendChild(b);
-    });
-    if (hasVertical) {
-      var rb = el('button', 'chip mag');
-      rb.type = 'button';
-      rb.appendChild(both({ en: 'Reels', ar: 'ريلز' }));
-      rb.setAttribute('data-cat', 'reels');
-      rb.setAttribute('aria-pressed', 'false');
-      rb.addEventListener('click', function () { setFilter(rb, 'reels'); });
-      filters.appendChild(rb);
-    }
-    sec.appendChild(filters);
+    // صف التصنيفات أُزيل: الأعمال شبكة واحدة، والمصغّرات تكفي لتمييز النوع
 
     var all = c.works.videos || [];
     var landscape = [], vertical = [];
