@@ -726,7 +726,7 @@ html:not([data-ready]) body{visibility:hidden}
   will-change:transform;
 }
 .wa-fab:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,.55)}
-.wa-fab.is-away{opacity:0;pointer-events:none;transform:translateY(10px)}
+.wa-fab.is-away{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);transition:none}
 .wa-fab .wa-glyph{display:inline-flex;align-items:center;justify-content:center}
 .wa-fab .wa-glyph svg{width:31px;height:31px;fill:#25D366}
 .mail-fab{inset-block-end:90px}
