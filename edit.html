@@ -93,6 +93,8 @@
   .row .meta select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;
     border:1px solid rgba(255,255,255,.18);background:#141210;color:inherit;min-width:130px}
   .name.is-empty-name{opacity:.62;font-style:italic}
+  .reel-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+  .reel-toggle input{accent-color:#c3b39b}
   .label-warn{margin:2px 0 0;font:600 12px/1.4 system-ui;color:#e0b17a;background:rgba(224,177,122,.12);border:1px solid rgba(224,177,122,.4);border-radius:6px;padding:6px 8px}
   .cert-prev{max-width:220px;border-radius:8px;border:1px solid rgba(255,255,255,.14);margin-block:8px}
   label.chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;cursor:pointer}
@@ -232,6 +234,7 @@
     drag:    { en: 'Drag to reorder', ar: 'اسحب للترتيب' },
     labelMissing:{ en: 'Warning: one of the two labels is empty for this item. Fill it, or the other language will show the only label that exists.',
                    ar: 'تحذير: إحدى التسميتين فارغة لهذا البند. املأها، وإلا سيظهر في اللغة الأخرى النص الموجود وحده.' },
+    reelsRow:{ en: 'Show in the reels row', ar: 'أظهره في صف الريلز' },
     preview: { en: 'Preview', ar: 'معاينة' },
     previewBusy:{ en: 'Building the preview…', ar: 'أبني المعاينة…' },
     previewOk:{ en: 'Preview opened in a new tab. Nothing was published.', ar: 'فُتحت المعاينة في نافذة جديدة. لم يُنشر شيء.' },
@@ -1115,6 +1118,14 @@
 
 
       var acts = el('div', 'acts');
+      var reelWrap = el('label', 'reel-toggle');
+      var reelBox = el('input');
+      reelBox.type = 'checkbox';
+      reelBox.checked = v.reels === true;
+      reelBox.addEventListener('change', function () { v.reels = reelBox.checked; markDirty(true); renderWorks(); });
+      reelWrap.appendChild(reelBox);
+      reelWrap.appendChild(el('span', null, t('reelsRow')));
+      acts.appendChild(reelWrap);
       acts.appendChild(iconBtn('del', '✕', t('del'), false, function () { remove(i); }));
       var grip = el('span', 'grip', '⠿');
       grip.setAttribute('role', 'button'); grip.setAttribute('tabindex', '0');

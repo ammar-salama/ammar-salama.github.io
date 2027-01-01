@@ -622,7 +622,7 @@
   }
   function buildCard(c, video, index) {
     var square = video.shape === 'square';
-    var isVert = !!VERTICAL_IDS[video.id];
+    var isVert = (typeof video.reels === 'boolean') ? video.reels : !!VERTICAL_IDS[video.id];
     var li = el('li', 'card' + (video.featured ? ' card--feature' : '') + (square ? ' card--square' : '') + (isVert ? ' card--vertical' : ''));
     li.style.setProperty('--i', String(index % 6));
 
@@ -1008,7 +1008,12 @@
     var all = c.works.videos || [];
     // الأعمال الرأسية تبقى في صفّها كما كانت قبل حذف العنوان؛ القائمة من بيانات ما قبل التغيير
     var landscape = [], vertical = [];
-    all.forEach(function (v, i) { (VERTICAL_IDS[v.id] ? vertical : landscape).push({ v: v, i: i }); });
+    // الصف يُبنى من مفتاح «reels» في البيانات؛ قائمة المعرّفات تبقى احتياطًا للبيانات القديمة
+    var anyFlag = all.some(function (v) { return typeof v.reels === 'boolean'; });
+    all.forEach(function (v, i) {
+      var inRow = anyFlag ? v.reels === true : !!VERTICAL_IDS[v.id];
+      (inRow ? vertical : landscape).push({ v: v, i: i });
+    });
 
     var grid = el('ul', 'grid');
     grid.id = 'grid';

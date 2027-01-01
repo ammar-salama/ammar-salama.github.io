@@ -695,7 +695,6 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
   display:flex;flex-wrap:wrap;gap:clamp(18px,3.4vw,64px);
   max-width:900px;margin-inline:auto;
   padding:clamp(20px,3.2vh,34px) 0 clamp(18px,2.6vh,28px);
-  border-block-end:1px solid var(--line);
 }
 .num-item{display:grid;gap:4px;min-width:0;flex:1 1 0}
 .num-val{font-family:var(--kufi);font-weight:700;font-size:clamp(30px,4.2vw,56px);line-height:1;color:var(--stone)}
