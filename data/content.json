@@ -57,19 +57,23 @@
     "images": [
       {
         "src": "assets/img/hero/hero-1.jpg",
-        "alt": ""
+        "alt": "",
+        "focal": "50% 50%"
       },
       {
         "src": "assets/img/hero/hero-2.jpg",
-        "alt": ""
+        "alt": "",
+        "focal": "50% 50%"
       },
       {
         "src": "assets/img/hero/hero-3.jpg",
-        "alt": ""
+        "alt": "",
+        "focal": "50% 50%"
       },
       {
         "src": "assets/img/hero/hero-4.jpg",
-        "alt": ""
+        "alt": "",
+        "focal": "50% 50%"
       }
     ],
     "interval": 6000

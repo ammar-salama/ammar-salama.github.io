@@ -546,6 +546,8 @@
       var art = el('div', 'art hero-art v' + (i % 3));
       var img = el('img', 'cover-img hero-img');
       img.alt = it.alt || '';
+      // نقطة التركيز: تمنع قصّ الوجه عند اختلاف مقاس الشاشة
+      if (it.focal) img.style.objectPosition = String(it.focal);
       img.loading = i === 0 ? 'eager' : 'lazy';
       img.decoding = 'async';
       if (i === 0) img.fetchPriority = 'high';
