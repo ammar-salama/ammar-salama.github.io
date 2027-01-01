@@ -178,9 +178,10 @@ html[data-lang="en"] .hero-line{max-width:44ch}
 @media (max-width:720px){
   /* النص فوق الصورة على الشاشات الضيقة أيضًا: صورة كاملة والنص داخلها بخط أصغر */
   .hero--full{min-height:0!important}
-  .hero--full .hero-inner{position:absolute;inset-block:0;inset-inline:0;max-width:100%;align-content:center;
-    padding-block:clamp(14px,3.4vh,24px);padding-inline:var(--pad)}
-  .hero--full .scroll-cue{inset-block-end:8px;width:22px;height:34px}
+  .hero--full .hero-inner{position:absolute;inset-block:0;inset-inline:0;max-width:100%;align-content:start;
+    padding-block:clamp(62px,9vh,80px) clamp(16px,3vh,24px);padding-inline:clamp(22px,6.5vw,34px)}
+  .hero--full .hero-line{max-width:26ch;font-size:16px;line-height:1.4}
+  .hero--full .scroll-cue{inset-block-end:6px;width:22px;height:34px}
   .hero--full .hero-name{font-size:clamp(26px,8.6vw,44px);line-height:1.08}
   .hero--full .eyebrow{font-size:clamp(12px,3.4vw,15px)}
   .hero--full .hero-line{font-size:clamp(12.5px,3.6vw,15px);max-width:34ch;line-height:1.45}
@@ -248,6 +249,11 @@ html[dir="ltr"] .slide{--from:inset(0 100% 0 0)}
   color:#0b0b0b;
   -webkit-text-stroke:.7px rgba(255,255,255,.9);
   text-shadow:0 0 1.5px rgba(255,255,255,.75)}
+/* السطران الصغيران: حدّ أسمك وهالة أوسع، والجملة 16px */
+.hero--full .eyebrow,.hero--full .hero-line{
+  -webkit-text-stroke:1px rgba(255,255,255,.95);
+  text-shadow:0 0 3px rgba(255,255,255,.85)}
+.hero--full .hero-line{font-size:clamp(15px,1.15vw,16px)}
 .eyebrow{
   font-family:var(--thin);font-size:clamp(18px,1.6vw,22px);line-height:1;
   color:var(--stone);letter-spacing:.02em;
