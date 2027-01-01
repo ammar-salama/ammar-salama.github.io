@@ -108,6 +108,9 @@
     loadArabicFonts();
     var c = state.c;
     if (!c) return;
+    // قوائم المهارات لكل لغة على حدة، فتُعاد عندما تتغيّر اللغة
+    var skNow = document.getElementById('skills');
+    if (skNow && skNow.parentNode) { skNow.parentNode.replaceChild(buildSkills(c), skNow); }
     document.title = pick(c.hero.name) + ' — ' + pick(c.hero.role);
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', pick(c.summary.text).slice(0, 180));
@@ -1108,12 +1111,13 @@
       var box = el('div', 'skill-group reveal');
       var h3 = el('h3', 'skill-title'); h3.appendChild(both(g.title)); box.appendChild(h3);
       var ul = el('ul', 'skill-list');
-      (g.items || []).forEach(function (item) {
-        // لا يُحذف بند لأن إحدى اللغتين ناقصة: يُعرض النص الموجود، ولا يُرسم سطر إلا إذا خلت اللغتان
-        var txt = pick(item);
+      // لكل لغة قائمتها؛ تُعرض قائمة اللغة الحالية وحدها، والبند الفارغ لا يُرسم
+      var list = Array.isArray(g.items)
+        ? g.items.map(function (it) { return it && (it[state.lang] || it.en || it.ar); })
+        : ((g.items && g.items[state.lang]) || []);
+      list.forEach(function (txt) {
         if (!txt || !String(txt).trim()) return;
-        var li = el('li', 'skill-item');
-        li.appendChild(both(item));
+        var li = el('li', 'skill-item', String(txt).trim());
         ul.appendChild(li);
       });
       box.appendChild(ul);

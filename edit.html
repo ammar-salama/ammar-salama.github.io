@@ -93,6 +93,11 @@
   .row .meta select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;
     border:1px solid rgba(255,255,255,.18);background:#141210;color:inherit;min-width:130px}
   .name.is-empty-name{opacity:.62;font-style:italic}
+  .skill-lang{margin-block-start:10px;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px}
+  .skill-lang-head{font:600 11px/1.4 system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-block-end:6px}
+  .skill-row{display:flex;gap:6px;align-items:center;margin-block-end:6px}
+  .skill-row input{flex:1 1 auto;min-width:0}
+  .add-item{margin-block-start:2px;font-size:12px}
   .reel-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
   .reel-toggle input{accent-color:#c3b39b}
   .label-warn{margin:2px 0 0;font:600 12px/1.4 system-ui;color:#e0b17a;background:rgba(224,177,122,.12);border:1px solid rgba(224,177,122,.4);border-radius:6px;padding:6px 8px}
@@ -235,6 +240,9 @@
     labelMissing:{ en: 'Warning: one of the two labels is empty for this item. Fill it, or the other language will show the only label that exists.',
                    ar: 'تحذير: إحدى التسميتين فارغة لهذا البند. املأها، وإلا سيظهر في اللغة الأخرى النص الموجود وحده.' },
     reelsRow:{ en: 'Show in the reels row', ar: 'أظهره في صف الريلز' },
+    listEn:{ en: 'English list', ar: 'القائمة الإنجليزية' },
+    listAr:{ en: 'Arabic list', ar: 'القائمة العربية' },
+    addItem:{ en: 'Add item', ar: 'إضافة بند' },
     preview: { en: 'Preview', ar: 'معاينة' },
     previewBusy:{ en: 'Building the preview…', ar: 'أبني المعاينة…' },
     previewOk:{ en: 'Preview opened in a new tab. Nothing was published.', ar: 'فُتحت المعاينة في نافذة جديدة. لم يُنشر شيء.' },
@@ -1022,17 +1030,29 @@
     (c.skills.groups || []).forEach(function (g, gi) {
       var gb = el('div', 'num-item');
       gb.appendChild(pairField(['skills', 'groups', gi, 'title'], 'fSkillG'));
-      (g.items || []).forEach(function (it, ii) {
-        // بند بلا نص في اللغتين لا يُعرض في اللوحة، فلا يُنتج نقطة بلا كلام
-        if (!String((it && it.en) || '').trim() && !String((it && it.ar) || '').trim()) return;
-        var row = pairField(['skills', 'groups', gi, 'items', ii], 'fSkillI');
-        // تحذير ظاهر إذا كانت إحدى التسميتين ناقصة، حتى لا يضيع نصّه بصمت
-        if (!String((it && it.en) || '').trim() || !String((it && it.ar) || '').trim()) {
-          var w = el('p', 'label-warn');
-          w.textContent = t('labelMissing');
-          row.insertBefore(w, row.firstChild);
-        }
-        gb.appendChild(row);
+      ['en', 'ar'].forEach(function (lang) {
+        var box = el('div', 'skill-lang');
+        var head = el('div', 'skill-lang-head');
+        head.appendChild(el('span', null, lang === 'ar' ? t('listAr') : t('listEn')));
+        box.appendChild(head);
+        var arr = (g.items && g.items[lang]) || [];
+        arr.forEach(function (txt, ii) {
+          var row = el('div', 'skill-row');
+          var inp = el('input'); inp.type = 'text'; inp.value = txt || '';
+          if (lang === 'ar') inp.setAttribute('dir', 'rtl');
+          inp.addEventListener('input', function () { setIn(['skills', 'groups', gi, 'items', lang, ii], inp.value); markDirty(true); });
+          var del = iconBtn('del', '✕', t('del'), false, function () {
+            arr.splice(ii, 1); setIn(['skills', 'groups', gi, 'items', lang], arr); markDirty(true); render();
+          });
+          row.appendChild(inp); row.appendChild(del); box.appendChild(row);
+        });
+        var add = el('button', 'btn add-item', '+ ' + t('addItem'));
+        add.type = 'button';
+        add.addEventListener('click', function () {
+          arr.push(''); setIn(['skills', 'groups', gi, 'items', lang], arr); markDirty(true); render();
+        });
+        box.appendChild(add);
+        gb.appendChild(box);
       });
       sk.body.appendChild(gb);
     });
