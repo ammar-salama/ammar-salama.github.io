@@ -408,36 +408,25 @@
           "en": "Core Skills",
           "ar": "المهارات الأساسية"
         },
-        "items": [
-          {
-            "en": "Creative Direction",
-            "ar": "الإخراج الإبداعي"
-          },
-          {
-            "en": "Videography and Photography",
-            "ar": "التصوير الفوتوجرافي وتصوير الفيديو"
-          },
-          {
-            "en": "Multi-Camera Production",
-            "ar": "الإنتاج متعدد الكاميرات"
-          },
-          {
-            "en": "Professional Post-Production",
-            "ar": "مرحلة ما بعد الإنتاج"
-          },
-          {
-            "en": "AI-Assisted Media Production",
-            "ar": "الإنتاج بأدوات الذكاء الاصطناعي"
-          },
-          {
-            "en": "Content Writing and Editing",
-            "ar": "كتابة المحتوى وتحريره"
-          },
-          {
-            "en": "Arabic Proofreading and Copy Editing",
-            "ar": "التدقيق اللغوي والتنقيح الإملائي"
-          }
-        ]
+        "items": {
+          "en": [
+            "Creative Direction",
+            "Videography and Photography",
+            "Multi-Camera Production",
+            "Professional Post-Production",
+            "AI-Assisted Media Production",
+            "Content Writing and Editing"
+          ],
+          "ar": [
+            "الإخراج الإبداعي",
+            "التصوير الفوتوجرافي وتصوير الفيديو",
+            "الإنتاج متعدد الكاميرات",
+            "مرحلة ما بعد الإنتاج",
+            "الإنتاج بأدوات الذكاء الاصطناعي",
+            "كتابة المحتوى وتحريره",
+            "التدقيق اللغوي والتنقيح الإملائي"
+          ]
+        }
       },
       {
         "key": "software",
@@ -445,56 +434,36 @@
           "en": "Software",
           "ar": "البرامج التي أتقن العمل عليها"
         },
-        "items": [
-          {
-            "en": "Final Cut Pro",
-            "ar": "Final Cut Pro"
-          },
-          {
-            "en": "Adobe Premiere",
-            "ar": "Adobe Premiere"
-          },
-          {
-            "en": "DaVinci Resolve",
-            "ar": "DaVinci Resolve"
-          },
-          {
-            "en": "Avid Media Composer",
-            "ar": "Avid Media Composer"
-          },
-          {
-            "en": "vMix",
-            "ar": "vMix"
-          },
-          {
-            "en": "Adobe Audition",
-            "ar": "Adobe Audition"
-          },
-          {
-            "en": "OBS Studio",
-            "ar": "OBS Studio"
-          },
-          {
-            "en": "Celtx",
-            "ar": "Celtx"
-          },
-          {
-            "en": "Adobe Lightroom",
-            "ar": "Adobe Lightroom"
-          },
-          {
-            "en": "Affinity Photo",
-            "ar": "Affinity Photo"
-          },
-          {
-            "en": "Camtasia",
-            "ar": "Camtasia"
-          },
-          {
-            "en": "Microsoft Office Suite",
-            "ar": "Microsoft Office Suite"
-          }
-        ]
+        "items": {
+          "en": [
+            "Final Cut Pro",
+            "Adobe Premiere",
+            "DaVinci Resolve",
+            "Avid Media Composer",
+            "vMix",
+            "Adobe Audition",
+            "OBS Studio",
+            "Celtx",
+            "Adobe Lightroom",
+            "Affinity Photo",
+            "Camtasia",
+            "Microsoft Office Suite"
+          ],
+          "ar": [
+            "Final Cut Pro",
+            "Adobe Premiere",
+            "DaVinci Resolve",
+            "Avid Media Composer",
+            "vMix",
+            "Adobe Audition",
+            "OBS Studio",
+            "Celtx",
+            "Adobe Lightroom",
+            "Affinity Photo",
+            "Camtasia",
+            "Microsoft Office Suite"
+          ]
+        }
       },
       {
         "key": "ai",
@@ -502,76 +471,46 @@
           "en": "AI Tools",
           "ar": "أدوات الـ AI التي أتقن العمل عليها"
         },
-        "items": [
-          {
-            "en": "Seedance",
-            "ar": "Seedance"
-          },
-          {
-            "en": "Higgsfield",
-            "ar": "Higgsfield"
-          },
-          {
-            "en": "Runway",
-            "ar": "Runway"
-          },
-          {
-            "en": "Kling",
-            "ar": "Kling"
-          },
-          {
-            "en": "CapCut AI",
-            "ar": "CapCut AI"
-          },
-          {
-            "en": "Veo",
-            "ar": "Veo"
-          },
-          {
-            "en": "Sora",
-            "ar": "Sora"
-          },
-          {
-            "en": "Nano Banana",
-            "ar": "Nano Banana"
-          },
-          {
-            "en": "ImageFX",
-            "ar": "ImageFX"
-          },
-          {
-            "en": "Canva AI",
-            "ar": "Canva AI"
-          },
-          {
-            "en": "ElevenLabs",
-            "ar": "ElevenLabs"
-          },
-          {
-            "en": "Suno",
-            "ar": "Suno"
-          },
-          {
-            "en": "Claude",
-            "ar": "Claude"
-          },
-          {
-            "en": "Instinct",
-            "ar": "Instinct"
-          },
-          {
-            "en": "Gemini",
-            "ar": "Gemini"
-          },
-          {
-            "en": "DeepSeek",
-            "ar": "DeepSeek"
-          },
-          {
-            "en": "ChatGPT",
-            "ar": "ChatGPT"
-          }
-        ]
+        "items": {
+          "en": [
+            "Seedance",
+            "Higgsfield",
+            "Runway",
+            "Kling",
+            "CapCut AI",
+            "Veo",
+            "Sora",
+            "Nano Banana",
+            "ImageFX",
+            "Canva AI",
+            "ElevenLabs",
+            "Suno",
+            "Claude",
+            "Instinct",
+            "Gemini",
+            "DeepSeek",
+            "ChatGPT"
+          ],
+          "ar": [
+            "Seedance",
+            "Higgsfield",
+            "Runway",
+            "Kling",
+            "CapCut AI",
+            "Veo",
+            "Sora",
+            "Nano Banana",
+            "ImageFX",
+            "Canva AI",
+            "ElevenLabs",
+            "Suno",
+            "Claude",
+            "Instinct",
+            "Gemini",
+            "DeepSeek",
+            "ChatGPT"
+          ]
+        }
       }
     ]
   },
