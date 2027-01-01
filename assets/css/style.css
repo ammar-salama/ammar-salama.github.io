@@ -725,14 +725,15 @@ html:not([data-ready]) body{visibility:hidden}
   transition:transform .35s var(--ease),box-shadow .3s;
   will-change:transform;
 }
-.wa-fab:hover{transform:translateY(calc(-1 * var(--fab-lift,0px) - 2px));box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.wa-fab:hover{transform:translate(var(--fab-shift,0px), calc(-1 * var(--fab-lift,0px) - 2px));box-shadow:0 16px 40px rgba(0,0,0,.55)}
 .wa-fab:hover,.wa-fab:focus-visible{opacity:1;visibility:visible;pointer-events:auto}
 .wa-fab:focus-visible{outline:2px solid var(--stone);outline-offset:3px}
-.wa-fab{transform:translateY(calc(-1 * var(--fab-lift,0px)))}
+.wa-fab{transform:translate(var(--fab-shift,0px), calc(-1 * var(--fab-lift,0px)))}
 .wa-fab.is-scrolling{opacity:0;visibility:hidden;pointer-events:none;transition:none}
 .wa-fab .wa-glyph{display:inline-flex;align-items:center;justify-content:center}
 .wa-fab .wa-glyph svg{width:31px;height:31px;fill:#25D366}
 .mail-fab{inset-block-end:90px}
+.wa-fab.is-flipped{inset-inline-start:auto;inset-inline-end:22px}
 .wa-fab.is-row{inset-block-end:var(--row-bottom,22px)}
 .mail-fab.is-row{inset-block-end:var(--row-bottom,22px);inset-inline-start:78px}
 .mail-fab .wa-glyph svg{width:27px;height:27px}
@@ -749,6 +750,7 @@ html:not([data-ready]) body{visibility:hidden}
   /* زر واتساب: يبقى دائرة صغيرة في الزاوية حتى لا يغطي نص البطاقات */
   .wa-fab{inset-block-end:14px;inset-inline-start:14px;width:52px;height:52px}
   .mail-fab{inset-block-end:78px}
+  .wa-fab.is-flipped{inset-inline-end:14px}
   .wa-fab.is-row{inset-block-end:var(--row-bottom,14px)}
   .mail-fab.is-row{inset-block-end:var(--row-bottom,14px);inset-inline-start:78px}
   .mail-fab .wa-glyph svg{width:25px;height:25px}
