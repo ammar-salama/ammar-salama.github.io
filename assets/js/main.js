@@ -327,6 +327,42 @@
   }
 
   /* ---------- قائمة الجوال ---------- */
+  // مؤشر القسم النشط: يتبع موضع التمرير لا النقر
+  function initNavSpy() {
+    var nav = document.getElementById('siteNav');
+    if (!nav) return;
+    var ind = nav.querySelector('.nav-ind') || el('span', 'nav-ind');
+    if (!ind.parentNode) nav.appendChild(ind);
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+    var mnav = document.getElementById('mobileNav');
+    var mlinks = mnav ? Array.prototype.slice.call(mnav.querySelectorAll('a')) : [];
+    function update() {
+      var best = null, bestTop = -1e9;
+      links.forEach(function (a) {
+        var id = a.getAttribute('href').slice(1);
+        var sec = document.getElementById(id);
+        if (!sec) return;
+        var t = sec.getBoundingClientRect().top;
+        if (t - 140 <= 0 && t > bestTop) { bestTop = t; best = a; }
+      });
+      if (!best) best = links[0];
+      if (!best) return;
+      links.forEach(function (a) { a.classList.toggle('is-active', a === best); });
+      var target = best.getAttribute('href');
+      mlinks.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === target); });
+      var nr = nav.getBoundingClientRect(), br = best.getBoundingClientRect();
+      ind.style.width = Math.round(br.width) + 'px';
+      ind.style.transform = 'translateX(' + Math.round(br.left - nr.left) + 'px)';
+      ind.style.opacity = '1';
+    }
+    if (!nav.__spy) {
+      nav.__spy = true;
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+    }
+    update();
+  }
+
   function initMenu() {
     var btn = document.getElementById('menuBtn');
     var panel = document.getElementById('mobileMenu');
@@ -1317,6 +1353,7 @@
       navFrag.appendChild(a);
     });
     nav.replaceChildren(navFrag);
+    initNavSpy();
 
     // قائمة الجوال: نفس الروابط في لوحة تُفتح من زر الترويسة
     var mnav = document.getElementById('mobileNav');
