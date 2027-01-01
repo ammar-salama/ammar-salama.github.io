@@ -810,12 +810,13 @@
     });
   }
   /* رابط دائم لكل عمل: ?work=<videoId> يفتح الصفحة والمشغّل على هذا العمل */
+  /* رابط المشاركة: صفحة ثابتة لكل عمل، بلغتها، ووسومها الخاصة بها */
   function workUrl(video) {
     var yt = parseYouTube(video.id);
+    if (!yt.id) return location.origin + '/';
     var u = new URL(location.href);
+    u.pathname = '/w/' + yt.id + '/' + (state.lang === 'ar' ? 'ar/' : '');
     u.search = '';
-    u.searchParams.set('lang', state.lang);
-    if (yt.id) u.searchParams.set('work', yt.id);
     u.hash = '';
     return u.toString();
   }

@@ -279,6 +279,9 @@
     fSections:{ en: 'Sections shown on the site', ar: 'الأقسام الظاهرة في الموقع' },
     fNoArTitle:{ en: 'No Arabic title — click to add', ar: 'بلا عنوان عربي — اضغط للإضافة' },
     reloadQ:  { en: 'Reload and lose the unsaved changes?', ar: 'أعيد التحميل وأفقد التغييرات غير المحفوظة؟' },
+    pagesBusy:{ en: 'Updating the work pages…', ar: 'أحدّث صفحات الأعمال…' },
+    pagesErr: { en: 'The content was saved, but the work pages failed: ', ar: 'حُفظ المحتوى، لكن صفحات الأعمال فشلت: ' },
+    pagesOk:  { en: 'Work pages updated.', ar: 'حُدّثت صفحات الأعمال.' },
     fMenu:    { en: 'Menu button (screen reader)', ar: 'زر القائمة (قارئ الشاشة)' },
     fHeroMax: { en: 'The hero shows four slides at most, in this order.', ar: 'تعرض الواجهة أربع شرائح كحد أقصى، بهذا الترتيب.' },
     fUpTitle:{ en: 'Upload a new image from your device', ar: 'رفع صورة جديدة من جهازك' },
@@ -396,6 +399,91 @@
       });
   }
 
+  /* صفحة ثابتة لكل عمل ولكل لغة: وسومها من العمل نفسه، ثم تفتحه في المشغّل الكبير */
+  function workPageHtml(c, video, lang, img) {
+    var pickL = function (o) { return (o && (o[lang] || o.en || o.ar)) || ''; };
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    var ar = lang === 'ar';
+    var title = pickL(video.title) || video.id;
+    var name = pickL(c.hero.name), role = pickL(c.hero.role);
+    var desc = ar ? (title + ' — ' + name + '، ' + role) : (title + ' — ' + name + ', ' + role);
+    var url = 'https://ammar-salama.github.io/w/' + video.id + '/' + (ar ? 'ar/' : '');
+    var target = '/?lang=' + lang + '&work=' + video.id;
+    return '<!doctype html>\n<html lang="' + lang + '" dir="' + (ar ? 'rtl' : 'ltr') + '">\n<head>\n<meta charset="utf-8">\n'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<title>' + esc(title) + ' — ' + esc(name) + '</title>\n'
+      + '<meta name="description" content="' + esc(desc) + '">\n'
+      + '<link rel="canonical" href="' + url + '">\n'
+      + '<meta property="og:type" content="video.other">\n'
+      + '<meta property="og:site_name" content="' + esc(name) + '">\n'
+      + '<meta property="og:title" content="' + esc(title) + '">\n'
+      + '<meta property="og:description" content="' + esc(desc) + '">\n'
+      + '<meta property="og:image" content="' + esc(img) + '">\n'
+      + '<meta property="og:image:width" content="1280">\n<meta property="og:image:height" content="720">\n'
+      + '<meta property="og:url" content="' + url + '">\n'
+      + '<meta property="og:locale" content="' + (ar ? 'ar_AR' : 'en_US') + '">\n'
+      + '<meta property="og:locale:alternate" content="' + (ar ? 'en_US' : 'ar_AR') + '">\n'
+      + '<meta name="twitter:card" content="summary_large_image">\n'
+      + '<meta name="twitter:title" content="' + esc(title) + '">\n'
+      + '<meta name="twitter:description" content="' + esc(desc) + '">\n'
+      + '<meta name="twitter:image" content="' + esc(img) + '">\n'
+      + '<meta http-equiv="refresh" content="0; url=' + esc(target) + '">\n'
+      + '<script>location.replace(' + JSON.stringify(target) + ');<\/script>\n'
+      + '<style>html,body{margin:0;height:100%;background:#0d0c0a;color:#f2ede4;font-family:system-ui,sans-serif}'
+      + 'main{display:grid;place-items:center;height:100%;text-align:center;gap:12px;padding:24px}'
+      + 'img{max-width:min(92vw,720px);border-radius:12px;display:block}a{color:#c3b39b}</style>\n'
+      + '</head>\n<body>\n<main>\n<img src="' + esc(img) + '" alt="' + esc(title) + '">\n'
+      + '<p><a href="' + esc(target) + '">' + esc(title) + '</a></p>\n</main>\n</body>\n</html>\n';
+  }
+
+  /* صورة المشاركة: maxresdefault إن وُجدت، وإلا hqdefault */
+  function workImage(id) {
+    var max = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
+    var hq = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    return fetch(max, { method: 'HEAD' }).then(function (r) { return r.ok ? max : hq; })
+      .catch(function () { return hq; });
+  }
+
+  /* يُنشئ صفحات كل الأعمال ويحفظها في التزام واحد عبر Git Data API */
+  function commitWorkPages() {
+    var c = state.data;
+    var ids = (c.works.videos || []).map(function (v) { return v.id; });
+    var GH = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+    return Promise.all(ids.map(function (id) { return workImage(id); })).then(function (imgs) {
+      var byId = {}; ids.forEach(function (id, i) { byId[id] = imgs[i]; });
+      var tree = [];
+      c.works.videos.forEach(function (v) {
+        ['en', 'ar'].forEach(function (lang) {
+          var path = 'w/' + v.id + '/' + (lang === 'ar' ? 'ar/' : '') + 'index.html';
+          tree.push({ path: path, mode: '100644', type: 'blob', content: workPageHtml(c, v, lang, byId[v.id]) });
+        });
+      });
+      return fetch(GH + '/git/ref/heads/main', { headers: headers() })
+        .then(function (r) { return r.json(); })
+        .then(function (ref) {
+          var head = ref.object.sha;
+          return fetch(GH + '/git/commits/' + head, { headers: headers() })
+            .then(function (r) { return r.json(); })
+            .then(function (cm) {
+              return fetch(GH + '/git/trees', { method: 'POST', headers: headers(),
+                body: JSON.stringify({ base_tree: cm.tree.sha, tree: tree }) })
+                .then(function (r) { return r.json(); })
+                .then(function (tr) {
+                  return fetch(GH + '/git/commits', { method: 'POST', headers: headers(),
+                    body: JSON.stringify({ message: 'Work pages from the editor panel', tree: tr.sha, parents: [head] }) })
+                    .then(function (r) { return r.json(); })
+                    .then(function (nc) {
+                      return fetch(GH + '/git/refs/heads/main', { method: 'PATCH', headers: headers(),
+                        body: JSON.stringify({ sha: nc.sha, force: false }) })
+                        .then(function (r) { return r.json(); })
+                        .then(function () { return nc.sha; });
+                    });
+                });
+            });
+        });
+    });
+  }
+
   function save() {
     if (!state.data || state.busy) return;
     state.busy = true; $('saveBtn').disabled = true; setStatus(t('saving'));
@@ -412,7 +500,15 @@
         if (res.ok && res.j && res.j.commit) {
           state.sha = res.j.content.sha;
           markDirty(false);
-          setStatus(t('saved') + '<code>' + res.j.commit.sha.slice(0, 7) + '</code>', 'ok', true);
+          var commit = res.j.commit.sha;
+          setStatus(t('pagesBusy'));
+          commitWorkPages().then(function (pageCommit) {
+            setStatus(t('saved') + '<code>' + commit.slice(0, 7) + '</code> · ' + t('pagesOk')
+              + ' <code>' + String(pageCommit || '').slice(0, 7) + '</code>', 'ok', true);
+          }).catch(function (err) {
+            setStatus(t('saved') + '<code>' + commit.slice(0, 7) + '</code> · ' + t('pagesErr')
+              + String((err && err.message) || err), 'err', true);
+          });
           return;
         }
         if (res.status === 409 || res.status === 422) { setStatus(t('conflict'), 'err'); return; }
