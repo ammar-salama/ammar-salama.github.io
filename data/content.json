@@ -41,12 +41,12 @@
       "ar": "عمار سلامة"
     },
     "role": {
-      "en": "Director · Videographer · Editor",
-      "ar": "مخرج · مصور · مونتير"
+      "en": "Director  -  Videographer  -  Editor",
+      "ar": "مخرج  -  مصور (فيديو - فوتو)  -  مونتير"
     },
     "line": {
-      "en": "Every piece here is shot, edited and directed by me, from start to finish.",
-      "ar": "كل عمل هنا من تصويري ومونتاجي وإخراجي، أنجزته من الألف إلى الياء."
+      "en": "Every piece here is shot, edited, and directed by me, from start to finish.",
+      "ar": "كل عمل هنا هو من تصويري ومونتاجي وإخراجي."
     },
     "email": "ammarmohamedsalama@gmail.com",
     "whatsapp": "+905050060062",
@@ -56,35 +56,20 @@
     },
     "images": [
       {
-        "src": "assets/img/hero/hero-1.jpg",
-        "alt": "",
-        "focal": "50% 50%"
-      },
-      {
-        "src": "assets/img/hero/hero-2.jpg",
-        "alt": "",
-        "focal": "50% 50%"
-      },
-      {
-        "src": "assets/img/hero/hero-3.jpg",
-        "alt": "",
-        "focal": "50% 50%"
-      },
-      {
-        "src": "assets/img/hero/hero-4.jpg",
+        "src": "assets/img/hero/hero-ammar-photo.jpg",
         "alt": "",
         "focal": "50% 50%"
       }
     ],
-    "interval": 6000
+    "interval": 2000
   },
   "summary": {
     "title": {
       "en": "Summary",
-      "ar": "نبذة"
+      "ar": "النبذة"
     },
     "text": {
-      "en": "Director and filmmaker with more than 10 years of experience across pre-production, production and post-production.\n\nMore than 620 videos delivered, from promotional and documentary films to multi-camera productions.\n\nExperienced in directing visual content for broadcast and digital platforms, including social media.\n\nSkilled in video and photo editing, color grading, and audio mixing, applying AI tools where they add value.",
+      "en": "Director and filmmaker with +10 years of experience across pre-production, production, and post-production.\nMore than 620 videos delivered, from promotional and documentary films to multi-camera productions.\nExperienced in directing visual content for broadcast and digital platforms, including social media.\nSkilled in video and photo editing, color grading, and audio mixing, applying AI tools where they add value.",
       "ar": "مخرج ومونتير أعمل منذ ٢٠١٤. أنجزت أكثر من ٦٢٠ فيديو، من الأفلام الترويجية والوثائقية إلى الإنتاج متعدد الكاميرات للمدارس والمؤسسات في إسطنبول. أتولّى العمل من الفكرة الأولى إلى الملف النهائي: الإخراج والتصوير والمونتاج وتصحيح الألوان والصوت والتسليم، مع أدوات الذكاء الاصطناعي حيث تفيد."
     },
     "numbers": [
@@ -92,14 +77,14 @@
         "value": "10+",
         "label": {
           "en": "Promotional and documentary films",
-          "ar": "فيلمًا ترويجيًا ووثائقيًا"
+          "ar": "فيلم ترويجي ووثائقي"
         }
       },
       {
         "value": "620+",
         "label": {
           "en": "Videos delivered since 2014",
-          "ar": "فيديو منجزًا منذ ٢٠١٤"
+          "ar": "فيديو منذ 2014"
         }
       },
       {
@@ -149,14 +134,6 @@
     ],
     "videos": [
       {
-        "id": "cQJ_MIaJhyk",
-        "title": {
-          "en": "Scientists of Tomorrow Film",
-          "ar": "فيلم علماء الغد"
-        },
-        "category": "film"
-      },
-      {
         "id": "8cUmQik153M",
         "title": {
           "en": "RealEstate Apartment Listing Film / Short-form",
@@ -171,6 +148,14 @@
           "ar": "فيلم إعلاني لشقة عقارية - نسخة طويلة"
         },
         "category": "promo"
+      },
+      {
+        "id": "cQJ_MIaJhyk",
+        "title": {
+          "en": "Scientists of Tomorrow Film",
+          "ar": "فيلم علماء الغد"
+        },
+        "category": "film"
       },
       {
         "id": "XuxBSgzehw0",
@@ -318,6 +303,15 @@
         "category": "event"
       },
       {
+        "id": "5yKMbRx7dQQ",
+        "title": {
+          "en": "Back to School Reel",
+          "ar": "ريل العودة إلى المدرسة"
+        },
+        "category": "event",
+        "format": "vertical"
+      },
+      {
         "id": "FTVNS8FM0e4",
         "title": {
           "en": "Sports Day Olympic Stadium"
@@ -351,15 +345,6 @@
           "en": "Seniors Emirgan 01"
         },
         "category": "portrait"
-      },
-      {
-        "id": "5yKMbRx7dQQ",
-        "title": {
-          "en": "Back to School Reel",
-          "ar": "ريل العودة إلى المدرسة"
-        },
-        "category": "event",
-        "format": "vertical"
       },
       {
         "id": "7WoM2gn54_M",
@@ -431,7 +416,7 @@
   },
   "skills": {
     "title": {
-      "en": "Skills & tools",
+      "en": "Skills & Tools",
       "ar": "المهارات والأدوات"
     },
     "groups": [
@@ -448,7 +433,7 @@
           },
           {
             "en": "Videography and Photography",
-            "ar": "التصوير الفوتوغرافي والفيديو"
+            "ar": "التصوير الفوتوجرافي وتصوير الفيديو"
           },
           {
             "en": "Multi-Camera Production",
@@ -456,11 +441,7 @@
           },
           {
             "en": "Professional Post-Production",
-            "ar": "ما بعد الإنتاج الاحترافي"
-          },
-          {
-            "en": "Lighting and Audio",
-            "ar": "الإضاءة والصوت"
+            "ar": "مرحلة ما بعد الإنتاج"
           },
           {
             "en": "AI-Assisted Media Production",
@@ -469,6 +450,10 @@
           {
             "en": "Content Writing and Editing",
             "ar": "كتابة المحتوى وتحريره"
+          },
+          {
+            "en": "",
+            "ar": "التدقيق اللغوي والتنقيح الإملائي"
           }
         ]
       },
@@ -476,7 +461,7 @@
         "key": "software",
         "title": {
           "en": "Software",
-          "ar": "البرامج"
+          "ar": "البرامج التي أتقن العمل عليها"
         },
         "items": [
           {
@@ -533,7 +518,7 @@
         "key": "ai",
         "title": {
           "en": "AI Tools",
-          "ar": "أدوات الذكاء الاصطناعي"
+          "ar": "أدوات الـ AI التي أتقن العمل عليها"
         },
         "items": [
           {
@@ -612,23 +597,23 @@
     "entries": [
       {
         "title": {
-          "en": "Diploma in media training",
-          "ar": "دبلوم التدريب الإعلامي"
+          "en": "Diploma in TV Filming & Montage",
+          "ar": "دبلوم في التصوير والمونتاج"
         },
         "org": {
-          "en": "Al Jazeera Media Training Center",
-          "ar": "مركز الجزيرة للتدريب"
+          "en": "Al Jazeera Media Training & Development Centre",
+          "ar": "مركز الجزيرة الإعلامي للتدريب والتطوير"
         },
         "year": "2016"
       },
       {
         "title": {
-          "en": "Bachelor's degree",
-          "ar": "درجة البكالوريوس"
+          "en": "B.A. in Media Studies",
+          "ar": "ﺑﻜﺎﻟﻮرﻳﻮس اﻹﻋﻼم - ﻗﺴﻢ اﻹذاﻋﺔ واﻟﺘﻠﻔﺰﻳﻮن"
         },
         "org": {
-          "en": "Cairo University",
-          "ar": "جامعة القاهرة"
+          "en": "Faculty of Mass Communication - Cairo University",
+          "ar": "ﻛﻠﻴﺔ اﻹﻋﻼم - ﺟﺎﻣﻌﺔ اﻟﻘﺎﻫﺮة"
         },
         "year": "2014"
       }
@@ -679,7 +664,7 @@
   "contact": {
     "title": {
       "en": "Contact",
-      "ar": "تواصل"
+      "ar": "التواصل"
     },
     "labels": {
       "whatsapp": {
