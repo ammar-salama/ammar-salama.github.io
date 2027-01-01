@@ -359,8 +359,11 @@
       nav.__spy = true;
       window.addEventListener('scroll', update, { passive: true });
       window.addEventListener('resize', update);
+      window.addEventListener('load', update);
     }
     update();
+    requestAnimationFrame(update);
+    setTimeout(update, 250);
   }
 
   function initMenu() {
