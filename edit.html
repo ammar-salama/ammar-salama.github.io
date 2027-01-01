@@ -93,6 +93,7 @@
   .row .meta select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;
     border:1px solid rgba(255,255,255,.18);background:#141210;color:inherit;min-width:130px}
   .name.is-empty-name{opacity:.62;font-style:italic}
+  .label-warn{margin:2px 0 0;font:600 12px/1.4 system-ui;color:#e0b17a;background:rgba(224,177,122,.12);border:1px solid rgba(224,177,122,.4);border-radius:6px;padding:6px 8px}
   .cert-prev{max-width:220px;border-radius:8px;border:1px solid rgba(255,255,255,.14);margin-block:8px}
   label.chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;cursor:pointer}
   label.chk input{width:auto}
@@ -229,6 +230,8 @@
     down:    { en: 'Move down', ar: 'أسفل' },
     del:     { en: 'Delete', ar: 'احذف' },
     drag:    { en: 'Drag to reorder', ar: 'اسحب للترتيب' },
+    labelMissing:{ en: 'Warning: one of the two labels is empty for this item. Fill it, or the other language will show the only label that exists.',
+                   ar: 'تحذير: إحدى التسميتين فارغة لهذا البند. املأها، وإلا سيظهر في اللغة الأخرى النص الموجود وحده.' },
     preview: { en: 'Preview', ar: 'معاينة' },
     previewBusy:{ en: 'Building the preview…', ar: 'أبني المعاينة…' },
     previewOk:{ en: 'Preview opened in a new tab. Nothing was published.', ar: 'فُتحت المعاينة في نافذة جديدة. لم يُنشر شيء.' },
@@ -1019,7 +1022,14 @@
       (g.items || []).forEach(function (it, ii) {
         // بند بلا نص في اللغتين لا يُعرض في اللوحة، فلا يُنتج نقطة بلا كلام
         if (!String((it && it.en) || '').trim() && !String((it && it.ar) || '').trim()) return;
-        gb.appendChild(pairField(['skills', 'groups', gi, 'items', ii], 'fSkillI'));
+        var row = pairField(['skills', 'groups', gi, 'items', ii], 'fSkillI');
+        // تحذير ظاهر إذا كانت إحدى التسميتين ناقصة، حتى لا يضيع نصّه بصمت
+        if (!String((it && it.en) || '').trim() || !String((it && it.ar) || '').trim()) {
+          var w = el('p', 'label-warn');
+          w.textContent = t('labelMissing');
+          row.insertBefore(w, row.firstChild);
+        }
+        gb.appendChild(row);
       });
       sk.body.appendChild(gb);
     });
