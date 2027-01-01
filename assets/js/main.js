@@ -898,6 +898,10 @@
         // لا يُرفع البوستر هنا: يُرفع عند بدء الصورة فعليًا، فلا يرى المشاهد إلا الفيديو
         killCaptions(frame);
         ytCmd(frame, 'playVideo');
+        // إن منع المتصفح التشغيل التلقائي، يُرفع البوستر سريعًا بدل تركه يغطي مشغّلًا واقفًا
+        setTimeout(function () {
+          if (card.classList.contains('is-arming')) card.classList.remove('is-arming');
+        }, 1500);
         return;
       }
       var st = null;
@@ -1002,7 +1006,7 @@
       if (!fr) { clearInterval(card.__ccTimer); card.__ccTimer = null; return; }
       killCaptions(fr);
     }, 3000);
-    setTimeout(function () { card.classList.remove('is-arming'); }, 4000);
+    setTimeout(function () { card.classList.remove('is-arming'); }, 5000);
     card.setAttribute('data-yt', 'playing');   // autoplay=1: يبدأ مشغّلًا
     card.setAttribute('data-muted', '0');
     card.classList.add('is-playing');
