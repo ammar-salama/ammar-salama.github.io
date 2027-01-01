@@ -920,3 +920,23 @@ html[data-lang="ar"] .hero-line{line-height:1.85;letter-spacing:normal}
 .menu-btn{transition:border-color .3s,color .3s}
 .menu-btn:hover,.menu-btn:focus-visible{border-color:var(--stone);color:var(--stone)}
 .card-btn:hover .card-title,.card-btn:focus-visible .card-title{color:var(--stone)}
+
+/* العربية: ارتفاع سطر يكفي للهمزات والصعود والنزول */
+html[data-lang="ar"] .sec-title,
+html[data-lang="ar"] .skill-title,
+html[data-lang="ar"] .card-title,
+html[data-lang="ar"] .contact-item,
+html[data-lang="ar"] .site-nav a,
+html[data-lang="ar"] .edu-title,
+html[data-lang="ar"] .edu-org,
+html[data-lang="ar"] .skill-item,
+html[data-lang="ar"] .lede-p,
+html[data-lang="ar"] .num-lab,
+html[data-lang="ar"] .mobile-nav a,
+html[data-lang="ar"] .cert-cap{line-height:1.55}
+html[data-lang="ar"] .hero-name{line-height:1.35}
+/* ظلّ أسود على كل حروف الواجهة، ملتصق بالحروف */
+.hero--full .eyebrow,.hero--full .hero-name,.hero--full .hero-line{
+  text-shadow:0 1px 1px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.45)}
+/* الجملة العربية بخط سطر الدور وحجمه */
+html[data-lang="ar"] .hero-line{font-family:var(--thin);font-size:clamp(18px,1.6vw,22px);line-height:1.5;max-width:none}

@@ -109,7 +109,7 @@
     var c = state.c;
     if (!c) return;
     // قوائم المهارات لكل لغة على حدة، فتُعاد عندما تتغيّر اللغة
-    setTimeout(alignHeroText, 0);
+    setTimeout(alignHeroText, 0); setTimeout(fitHeroLine, 0);
     var skNow = document.getElementById('skills');
     if (skNow && skNow.parentNode) { skNow.parentNode.replaceChild(buildSkills(c), skNow); }
     document.title = pick(c.hero.name) + ' — ' + pick(c.hero.role);
@@ -496,7 +496,7 @@
     sec.classList.toggle('hero--single', state.slides.length === 1);
     sec.classList.toggle('hero--full', state.slides.length === 1);
     if (state.slides.length) {
-      loadSlide(0); setTimeout(syncHeroMirror, 0); setTimeout(alignHeroText, 0);
+      loadSlide(0); setTimeout(syncHeroMirror, 0); setTimeout(alignHeroText, 0); setTimeout(fitHeroLine, 0);
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         var f = state.slides[0]; if (f) f.classList.remove('no-anim');
       }); });
@@ -530,6 +530,23 @@
     hero.style.removeProperty('--hero-pad-end');
   }
   window.addEventListener('resize', alignHeroText);
+
+  // الجملة الإنجليزية في سطر واحد بعرض الاسم نفسه
+  function fitHeroLine() {
+    var hero = document.querySelector('.hero--full');
+    if (!hero) return;
+    var name = hero.querySelector('.hero-name'), line = hero.querySelector('.hero-line');
+    if (!name || !line) return;
+    if (state.lang !== 'en' || window.innerWidth < 1024) {
+      line.style.removeProperty('font-size'); line.style.whiteSpace = ''; return;
+    }
+    line.style.whiteSpace = 'nowrap';
+    line.style.fontSize = '100px';
+    var target = name.getBoundingClientRect().width;
+    var w = line.getBoundingClientRect().width;
+    if (w > 0 && target > 0) line.style.fontSize = Math.max(10, Math.min(18, 100 * target / w)).toFixed(1) + 'px';
+  }
+  window.addEventListener('resize', function () { fitHeroLine(); });
 
   function syncHeroMirror() {
     var hero = document.querySelector('.hero');
