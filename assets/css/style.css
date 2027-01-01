@@ -589,6 +589,7 @@ html.has-expanded{overflow:hidden}
 
 /* ---------- التذييل ---------- */
 .site-foot{
+  max-width:none;
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:26px var(--pad) 34px;
   border-block-start:var(--rule);
@@ -730,7 +731,7 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
 .num-lab{font-family:var(--naskh);font-size:14px;line-height:1.5;color:var(--muted);max-width:24ch}
 
 /* المهارات والأدوات */
-.skills{border-block-start:var(--rule);padding-block-start:clamp(40px,6vh,72px)}
+.skills{border-block-start:var(--rule);padding-block-start:clamp(40px,6vh,72px);padding-block-end:clamp(30px,4.4vh,52px)}
 .skills-grid{
   display:grid;grid-template-columns:minmax(0,1fr);
   gap:clamp(22px,3.2vw,52px);
