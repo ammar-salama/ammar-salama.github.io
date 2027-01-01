@@ -423,7 +423,6 @@ html[dir="ltr"] .card:nth-child(even) .cover{--from:inset(0 100% 0 0)}
 .card.is-arming .player::after{content:"";position:absolute;inset:0;z-index:3;
   background-image:var(--poster,none);background-size:cover;background-repeat:no-repeat;
   background-position:var(--poster-pos,50% 50%)}
-.card.is-arming .player iframe{opacity:0}
 .player-bar{
   flex:none;
   display:flex;align-items:center;gap:8px;
