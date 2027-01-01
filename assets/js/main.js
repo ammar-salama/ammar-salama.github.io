@@ -449,8 +449,8 @@
       media.appendChild(s);
       state.slides.push(s);
     });
-    hero.classList.toggle('hero--single', state.slides.length === 1);
-    hero.classList.toggle('hero--full', state.slides.length === 1);
+    sec.classList.toggle('hero--single', state.slides.length === 1);
+    sec.classList.toggle('hero--full', state.slides.length === 1);
     if (state.slides.length) {
       loadSlide(0); setTimeout(syncHeroMirror, 0);
       requestAnimationFrame(function () { requestAnimationFrame(function () {
