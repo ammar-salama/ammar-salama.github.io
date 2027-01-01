@@ -209,100 +209,9 @@
       }
       return false;
     }
-    function overlapArea(rects) {
-      var area = 0;
-      fabs.forEach(function (f) {
-        if (f.hidden) return;
-        var r = f.getBoundingClientRect();
-        rects.forEach(function (t) {
-          var w = Math.min(r.right, t.right) - Math.max(r.left, t.left);
-          var h = Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top);
-          if (w > 0 && h > 0) area += w * h;
-        });
-      });
-      return area;
-    }
     function setLift(px) { fabs.forEach(function (f) { f.style.setProperty('--fab-lift', px + 'px'); }); }
-    function setShift(px) { fabs.forEach(function (f) { f.style.setProperty('--fab-shift', px + 'px'); }); }
     function anyHover() { return fabs.some(function (f) { return hover[f.id]; }); }
 
-    function measure() {
-      setLift(0);
-      void document.body.offsetHeight;
-      var vh = window.innerHeight;
-      var base = fabs.filter(function (f) { return !f.hidden; }).map(function (f) { return f.getBoundingClientRect(); });
-      if (!base.length) return null;
-      var left = Math.min.apply(null, base.map(function (r) { return r.left; }));
-      var right = Math.max.apply(null, base.map(function (r) { return r.right; }));
-      var top = Math.min.apply(null, base.map(function (r) { return r.top; }));
-      var bottom = Math.max.apply(null, base.map(function (r) { return r.bottom; }));
-      var rects = textRects();
-      var iv = [];
-      rects.forEach(function (t) {
-        if (t.right < left - 2 || t.left > right + 2) return;
-        if (t.bottom < 0 || t.top > vh) return;
-        iv.push([Math.max(0, t.top), Math.min(vh, t.bottom)]);
-      });
-      iv.sort(function (a, b) { return a[0] - b[0]; });
-      var merged = [];
-      iv.forEach(function (r) {
-        var last = merged[merged.length - 1];
-        if (last && r[0] <= last[1] + 8) last[1] = Math.max(last[1], r[1]);
-        else merged.push([r[0], r[1]]);
-      });
-      var gaps = [], prev = 0;
-      merged.forEach(function (r) { if (r[0] - prev > 4) gaps.push([prev, r[0]]); prev = Math.max(prev, r[1]); });
-      if (vh - prev > 4) gaps.push([prev, vh]);
-      return { vh: vh, rects: rects, gaps: gaps, bottom: bottom, stackH: bottom - top, rowH: Math.max.apply(null, base.map(function (r) { return r.height; })) };
-    }
-    /* جرّب فجوات العمود الحالي من الأسفل إلى الأعلى، وتحقّق فعليًا بعد كل نقل */
-    function search(g, allowFallback) {
-      if (!g) return false;
-      var order = g.gaps.slice().sort(function (a, b) { return b[1] - a[1]; });
-      var done = false, i, gap, h, asRow;
-      var best = null, bestArea = Infinity, cur, area;
-      for (i = 0; i < order.length && !done; i++) {
-        gap = order[i]; h = gap[1] - gap[0];
-        asRow = h < g.stackH + 12;
-        if (h < g.rowH + 8) continue;
-        cur = Math.max(g.bottom - (g.vh - 2), Math.round(g.bottom - (gap[1] - (asRow ? 4 : 8))));
-        setLift(cur);
-        fabs.forEach(function (f) { f.classList.toggle('is-row', asRow); });
-        void document.body.offsetHeight;
-        done = !fabs.some(function (f) { return !f.hidden && hits(f.getBoundingClientRect(), g.rects); });
-        if (!done) {
-          area = overlapArea(g.rects);
-          if (area < bestArea) { bestArea = area; best = { lift: cur, row: asRow }; }
-        }
-      }
-      if (!done && best) {
-        setLift(best.lift);
-        fabs.forEach(function (f) { f.classList.toggle('is-row', best.row); });
-        void document.body.offsetHeight;
-      }
-      return done;
-    }
-    /* آخر حل قبل التراجع: أزح الزرّين أفقيًا على الشاشة إلى موضع خالٍ من الحروف */
-    function searchShift(g) {
-      if (!g) return false;
-      setLift(0);
-      void document.body.offsetHeight;
-      var base = fabs.filter(function (f) { return !f.hidden; }).map(function (f) { return f.getBoundingClientRect(); });
-      if (!base.length) return false;
-      var minL = Math.min.apply(null, base.map(function (r) { return r.left; }));
-      var maxR = Math.max.apply(null, base.map(function (r) { return r.right; }));
-      var span = maxR - minL, vw = window.innerWidth, d, i, ok;
-      var cands = [];
-      for (d = 0; d + span <= vw - 4; d += 6) { cands.push(-d); cands.push(d); }
-      for (i = 0; i < cands.length; i++) {
-        setShift(cands[i]);
-        void document.body.offsetHeight;
-        ok = !fabs.some(function (f) { return !f.hidden && hits(f.getBoundingClientRect(), g.rects); });
-        if (ok) return true;
-      }
-      setShift(0);
-      return false;
-    }
     var lastClean = 0;
     function place() {
       if (anyHover()) return;
@@ -319,12 +228,12 @@
         var rs = fabsRects();
         if (!rs.length) return false;
         for (var i = 0; i < rs.length; i++) {
-          if (rs[i].top < 0 || rs[i].bottom > vh) return false;   // لا نخرج الزر عن الشاشة
+          if (rs[i].top < 0 || rs[i].bottom > vh) return false;
           if (hits(rs[i], rects)) return false;
         }
         return true;
       }
-      // نطاق ±60 بكسل حول الموضع الأصلي: نبحث أولًا في الموضع نفسه، ثم نصعد ونهبط بالتبادل
+      // نطاق ±60 بكسل حول الموضع الأصلي: الموضع نفسه أولًا، ثم نصعد ونهبط بالتبادل
       var chosen = null, k, cands, j, dy;
       if (clean()) chosen = 0;
       for (k = 6; k <= 60 && chosen === null; k += 6) {
@@ -336,103 +245,9 @@
           if (clean()) { chosen = dy; break; }
         }
       }
-      if (chosen === null) chosen = lastClean;   // لا موضع خالٍ في النطاق: نبقى على آخر موضع خالٍ
+      if (chosen === null) chosen = lastClean;   // لا موضع خالٍ في النطاق: آخر موضع خالٍ
       else lastClean = chosen;
       setLift(chosen);
-      void document.body.offsetHeight;
-      fabs.forEach(function (f) { f.style.transition = ''; });
-    }
-
-    function onScroll() { head.classList.toggle('is-stuck', window.scrollY > 24); }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
-
-  /* ---------- الأزرار العائمة ---------- */
-  /* الأزرار العائمة: تختفي أثناء التمرير فقط. لا تختفي أبدًا تحت المؤشر أو التركيز،
-     وفي السكون تُنقل إلى فجوة خالية من النص داخل عمودها، أقربها إلى أسفل الشاشة. */
-  function initWaFab() {
-    var fabs = Array.prototype.slice.call(document.querySelectorAll('.wa-fab'));
-    if (!fabs.length) return;
-    var timer = null, ticking = false, hover = {};
-
-    function textRects() {
-      var out = [];
-      if (!document.createTreeWalker || !document.createRange) return out;
-      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
-        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        var pe = n.parentElement;
-        if (!pe || pe.closest('.wa-fab,script,style,noscript,[hidden]')) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      } });
-      var rg = document.createRange(), n;
-      while ((n = walker.nextNode())) {
-        rg.selectNodeContents(n);
-        var rs = rg.getClientRects();
-        for (var i = 0; i < rs.length; i++) if (rs[i].width > 1 && rs[i].height > 1) out.push(rs[i]);
-      }
-      return out;
-    }
-    function hits(r, rects) {
-      for (var i = 0; i < rects.length; i++) {
-        var t = rects[i];
-        if (!(t.right < r.left || t.left > r.right || t.bottom < r.top || t.top > r.bottom)) return true;
-      }
-      return false;
-    }
-    function setLift(px) { fabs.forEach(function (f) { f.style.setProperty('--fab-lift', px + 'px'); }); }
-    function anyHover() { return fabs.some(function (f) { return hover[f.id]; }); }
-
-    function place() {
-      if (anyHover()) return;
-      // القياس بلا انتقال حركي، وإلا قيست المستطيلات وهي في منتصف الانتقال
-      fabs.forEach(function (f) { f.style.transition = 'none'; });
-      setLift(0);
-      fabs.forEach(function (f) { f.classList.remove('is-row'); });
-      void document.body.offsetHeight;
-      var vh = window.innerHeight;
-      var base = fabs.filter(function (f) { return !f.hidden; }).map(function (f) { return f.getBoundingClientRect(); });
-      if (!base.length) { fabs.forEach(function (f) { f.style.transition = ''; }); return; }
-      var left = Math.min.apply(null, base.map(function (r) { return r.left; }));
-      var right = Math.max.apply(null, base.map(function (r) { return r.right; }));
-      var top = Math.min.apply(null, base.map(function (r) { return r.top; }));
-      var bottom = Math.max.apply(null, base.map(function (r) { return r.bottom; }));
-      var stackH = bottom - top, rowH = Math.max.apply(null, base.map(function (r) { return r.height; }));
-      var iv = [];
-      var rects = textRects();
-      rects.forEach(function (t) {
-        if (t.right < left - 2 || t.left > right + 2) return;
-        if (t.bottom < 0 || t.top > vh) return;
-        iv.push([Math.max(0, t.top), Math.min(vh, t.bottom)]);
-      });
-      iv.sort(function (a, b) { return a[0] - b[0]; });
-      var merged = [];
-      iv.forEach(function (r) {
-        var last = merged[merged.length - 1];
-        if (last && r[0] <= last[1] + 8) last[1] = Math.max(last[1], r[1]);
-        else merged.push([r[0], r[1]]);
-      });
-      var gaps = [], prev = 0;
-      merged.forEach(function (r) { if (r[0] - prev > 4) gaps.push([prev, r[0]]); prev = Math.max(prev, r[1]); });
-      if (vh - prev > 4) gaps.push([prev, vh]);
-      // جرّب الفجوات من الأسفل إلى الأعلى، وتحقّق فعليًا بعد كل نقل
-      var order = gaps.slice().sort(function (a, b) { return b[1] - a[1]; });
-      var done = false, i, g, h, asRow;
-      for (i = 0; i < order.length && !done; i++) {
-        g = order[i]; h = g[1] - g[0];
-        asRow = h < stackH + 12;
-        if (h < rowH + 8) continue;
-        setLift(Math.max(bottom - (vh - 2), Math.round(bottom - (g[1] - (asRow ? 4 : 8)))));
-        fabs.forEach(function (f) { f.classList.toggle('is-row', asRow); });
-        void document.body.offsetHeight;
-        done = !fabs.some(function (f) { return !f.hidden && hits(f.getBoundingClientRect(), rects); });
-      }
-      if (!done && order.length) {
-        g = order.slice().sort(function (a, b) { return (b[1] - b[0]) - (a[1] - a[0]); })[0];
-        asRow = true;
-        setLift(Math.max(bottom - (vh - 2), Math.round(bottom - (g[1] - 4))));
-        fabs.forEach(function (f) { f.classList.add('is-row'); });
-      }
       void document.body.offsetHeight;
       fabs.forEach(function (f) { f.style.transition = ''; });
     }
