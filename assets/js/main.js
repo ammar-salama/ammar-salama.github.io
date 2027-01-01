@@ -1325,7 +1325,10 @@
     var yr = (c.meta && c.meta.year) || new Date().getFullYear();
     var yl = String(yr);
     var copy = el('span');
-    copy.appendChild(both({ en: '© ' + yl + ' ' + (c.hero.name.en || ''), ar: '© ' + yl + ' ' + (c.hero.name.ar || '') }));
+    var y0 = String((c.meta && c.meta.startYear) || 2014);
+    // سنة البداية من البيانات، وسنة النشر من البيانات أيضًا، بينهما شرطة قصيرة
+    copy.appendChild(both({ en: '© ' + y0 + '–' + yl + ' ' + (c.hero.name.en || ''),
+                            ar: '© ' + y0 + '–' + yl + ' ' + (c.hero.name.ar || '') }));
     foot.replaceChildren(copy);
 
     applyLang(state.lang, false);
