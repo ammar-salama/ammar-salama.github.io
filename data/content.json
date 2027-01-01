@@ -54,7 +54,13 @@
       "en": "WhatsApp",
       "ar": "واتساب"
     },
-    "images": [],
+    "images": [
+      {
+        "src": "assets/img/hero/hero-test-upload.jpg",
+        "alt": "",
+        "focal": "50% 50%"
+      }
+    ],
     "interval": 6000
   },
   "summary": {
