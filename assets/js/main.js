@@ -303,21 +303,42 @@
       setShift(0);
       return false;
     }
+    var lastClean = 0;
     function place() {
       if (anyHover()) return;
-      fabs.forEach(function (f) { f.style.transition = 'none'; f.classList.remove('is-row'); f.classList.remove('is-flipped'); f.style.setProperty('--fab-shift', '0px'); });
-      var done = search(measure(), false);
-      if (!done) {
-        // العمود الآخر من الشاشة قد يكون خاليًا من الحروف على السطر نفسه
-        fabs.forEach(function (f) { f.classList.add('is-flipped'); });
-        void document.body.offsetHeight;
-        done = search(measure(), false);
-        if (!done) {
-          fabs.forEach(function (f) { f.classList.remove('is-flipped'); });
-          var g3 = measure();
-          if (!searchShift(g3)) search(g3, true);
+      var narrow = window.innerWidth <= 720;
+      fabs.forEach(function (f) { f.style.transition = 'none'; f.classList.toggle('is-row', narrow); });
+      setLift(0);
+      void document.body.offsetHeight;
+      var vh = window.innerHeight;
+      var rects = textRects();
+      function fabsRects() {
+        return fabs.filter(function (f) { return !f.hidden; }).map(function (f) { return f.getBoundingClientRect(); });
+      }
+      function clean() {
+        var rs = fabsRects();
+        if (!rs.length) return false;
+        for (var i = 0; i < rs.length; i++) {
+          if (rs[i].top < 0 || rs[i].bottom > vh) return false;   // لا نخرج الزر عن الشاشة
+          if (hits(rs[i], rects)) return false;
+        }
+        return true;
+      }
+      // نطاق ±60 بكسل حول الموضع الأصلي: نبحث أولًا في الموضع نفسه، ثم نصعد ونهبط بالتبادل
+      var chosen = null, k, cands, j, dy;
+      if (clean()) chosen = 0;
+      for (k = 6; k <= 60 && chosen === null; k += 6) {
+        cands = [k, -k];
+        for (j = 0; j < cands.length; j++) {
+          dy = cands[j];
+          setLift(dy);
+          void document.body.offsetHeight;
+          if (clean()) { chosen = dy; break; }
         }
       }
+      if (chosen === null) chosen = lastClean;   // لا موضع خالٍ في النطاق: نبقى على آخر موضع خالٍ
+      else lastClean = chosen;
+      setLift(chosen);
       void document.body.offsetHeight;
       fabs.forEach(function (f) { f.style.transition = ''; });
     }
