@@ -895,11 +895,9 @@
       }
       if (!card) return;
       if (d.event === 'onReady') {
+        // لا يُرفع البوستر هنا: يُرفع عند بدء الصورة فعليًا، فلا يرى المشاهد إلا الفيديو
         killCaptions(frame);
-        setTimeout(function () {
-          card.classList.remove('is-arming');
-          ytCmd(frame, 'playVideo');
-        }, 150);
+        ytCmd(frame, 'playVideo');
         return;
       }
       var st = null;
@@ -909,6 +907,8 @@
         var pb = card.querySelector('.pb-play');
         setPlayIcon(pb, st === 1);
         card.setAttribute('data-yt', st === 1 ? 'playing' : 'paused');
+        // البوستر يُرفع عند أول صورة فيديو حقيقية فقط
+        if (st === 1) card.classList.remove('is-arming');
         // أي تغيّر حالة (تشغيل، إيقاف، إعادة، تقديم) يعيد فرض إخفاء الترجمة
         killCaptionsSoon(frame);
       }
