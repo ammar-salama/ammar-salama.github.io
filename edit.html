@@ -56,6 +56,16 @@
   .hero-prev{width:86px;height:56px;border-radius:8px;overflow:hidden;background:#1b1815;
     border:1px solid rgba(255,255,255,.10);background-size:cover;background-position:50% 50%}
   .hero-note{font-size:12px;color:var(--muted);margin-block-start:6px}
+  .hero-up{border:1px dashed rgba(255,255,255,.18);border-radius:10px;padding:12px;margin-block-start:10px}
+  .hero-up input[type=file]{font-size:13px;padding:8px 0;border:0;background:none;width:100%}
+  .hero-up input[type=file]::file-selector-button{font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;cursor:pointer;margin-inline-end:10px}
+  .hero-msg{font-size:13px;margin-block-start:8px;min-height:1em}
+  .hero-msg.err{color:#e79393}
+  .hero-msg.ok{color:#9fd3a8}
+  .hero-rep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-block-start:10px}
+  .hero-rep select{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);
+    background:#141210;color:inherit;max-width:100%}
   .hero-row .field{margin:0}
   .hero-acts{display:flex;gap:6px;align-items:center}
   button.mini{font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);
@@ -252,7 +262,18 @@
     fHeroAdd: { en: 'Add image', ar: 'إضافة صورة' },
     fHeroAlt: { en: 'Alt text (screen reader)', ar: 'النص البديل (لقارئ الشاشة)' },
     fHeroInt: { en: 'Slide interval (seconds)', ar: 'مدة الشريحة (ثانية)' },
-    fHeroMax: { en: 'Four images at most — the hero shows the first four in order.', ar: 'أربع صور كحد أقصى — تعرض الواجهة أول أربع بالترتيب.' },
+    fHeroMax: { en: 'The hero shows four slides at most, in this order.', ar: 'تعرض الواجهة أربع شرائح كحد أقصى، بهذا الترتيب.' },
+    fUpTitle:{ en: 'Upload a new image from your device', ar: 'رفع صورة جديدة من جهازك' },
+    fUpHint: { en: 'JPG, PNG or WebP, up to 3 MB. The file is written to assets/img/hero/ and committed straight away; the slide is added to the content when you press Save.', ar: 'JPG أو PNG أو WebP، حتى 3 ميغابايت. يُكتب الملف في assets/img/hero/ ويُحفظ مباشرة، وتُضاف الشريحة إلى المحتوى عند الضغط على حفظ.' },
+    fUpBadType:{ en: 'That file is not JPG, PNG or WebP. Choose an image in one of those formats.', ar: 'هذا الملف ليس JPG أو PNG أو WebP. اختر صورة بأحد هذه الصيغ.' },
+    fUpBig:  { en: 'The image is larger than 3 MB. Shrink it and try again.', ar: 'حجم الصورة أكبر من 3 ميغابايت. صغّرها ثم أعد المحاولة.' },
+    fUpBusy: { en: 'Uploading…', ar: 'جارٍ الرفع…' },
+    fUpOk:   { en: 'Added', ar: 'أُضيفت' },
+    fUpErr:  { en: 'The upload failed: ', ar: 'فشل الرفع: ' },
+    fUpNoTok:{ en: 'Paste a token first.', ar: 'الصق المفتاح أولًا.' },
+    fUpFull: { en: 'Four slides already exist. Choose which one this image replaces.', ar: 'توجد أربع شرائح. اختر أيّها تُستبدل بهذه الصورة.' },
+    fUpRep:  { en: 'Replace', ar: 'استبدل' },
+    fUpCancel:{ en: 'Cancel', ar: 'إلغاء' },
     fWatch:  { en: 'Card hover label', ar: 'تسمية المؤشر' },
     fClose:  { en: 'Close button', ar: 'زر الإغلاق' },
     fEmpty:  { en: 'Empty state', ar: 'لا أعمال' },
@@ -519,7 +540,7 @@
       down.disabled = i === arr().length - 1;
       down.addEventListener('click', function () { var a = arr(); var x = a.splice(i, 1)[0]; a.splice(i + 1, 0, x); save(a); });
       var del = el('button', 'mini danger', t('fHeroDel')); del.type = 'button';
-      del.disabled = arr().length <= 1;
+      del.disabled = false;   // يمكن حذف كل الشرائح: الواجهة تعمل بلا صور
       del.addEventListener('click', function () { var a = arr(); a.splice(i, 1); save(a); });
       acts.appendChild(up); acts.appendChild(down); acts.appendChild(del);
       r.appendChild(acts);
@@ -543,6 +564,7 @@
     });
     wrap.appendChild(add);
     wrap.appendChild(el('p', 'hero-note', t('fHeroMax')));
+    wrap.appendChild(uploadBlock(arr, save));
 
     // مدة تبديل الشرائح: القيمة محفوظة بالمللي ثانية وتُعرض بالثواني
     var ivWrap = el('div', 'field');
@@ -559,6 +581,115 @@
     ivWrap.appendChild(iv);
     wrap.appendChild(ivWrap);
     return wrap;
+  }
+
+  /* رفع صورة إلى المستودع عبر GitHub contents API، ثم إضافتها كشريحة */
+  function uploadBlock(arr, save) {
+    var box = el('div', 'field hero-up');
+    box.appendChild(el('label', null, t('fUpTitle')));
+    var input = el('input');
+    input.type = 'file';
+    input.accept = 'image/jpeg,image/png,image/webp';
+    box.appendChild(input);
+    box.appendChild(el('p', 'hero-note', t('fUpHint')));
+    var msg = el('div', 'hero-msg'); box.appendChild(msg);
+    var rep = el('div', 'hero-rep'); rep.hidden = true; box.appendChild(rep);
+
+    var MAX = 3 * 1024 * 1024;
+    var TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+    function say(text, kind) { msg.textContent = text || ''; msg.className = 'hero-msg' + (kind ? ' ' + kind : ''); }
+    function clearRep() { rep.hidden = true; rep.innerHTML = ''; }
+
+    function slug(name, ext) {
+      var base = String(name || 'hero').replace(/\.[^.]+$/, '').toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+      return 'hero-' + (base || 'image') + '.' + ext;
+    }
+
+    function putFile(path, dataUrl, onDone) {
+      var body = {
+        message: 'Add hero image ' + path.split('/').pop() + ' from the editor panel',
+        content: String(dataUrl).split(',')[1],
+        branch: 'main'
+      };
+      fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + path, {
+        method: 'PUT', headers: headers(), body: JSON.stringify(body)
+      }).then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
+      }).then(function (res) {
+        if (res.ok) return onDone(null, path);
+        if (res.status === 422) return onDone('exists', path);      // الاسم موجود: نجرّب اسمًا آخر
+        if (res.status === 401 || res.status === 403) return onDone('auth', path);
+        onDone((res.j && res.j.message) || ('HTTP ' + res.status), path);
+      }).catch(function (err) { onDone(String((err && err.message) || err), path); });
+    }
+
+    function upload(file, replaceIndex) {
+      if (!TYPES[file.type]) { say(t('fUpBadType'), 'err'); return; }
+      if (file.size > MAX) { say(t('fUpBig'), 'err'); return; }
+      if (!state.token) { say(t('fUpNoTok'), 'err'); return; }
+      say(t('fUpBusy'));
+      input.disabled = true;
+      var reader = new FileReader();
+      reader.onerror = function () { input.disabled = false; say(t('fUpErr') + 'read', 'err'); };
+      reader.onload = function () {
+        var ext = TYPES[file.type];
+        var path = 'assets/img/hero/' + slug(file.name, ext);
+        var attempt = 0;
+        (function tryPut(p) {
+          putFile(p, reader.result, function (err, used) {
+            if (err === 'exists' && attempt < 2) {
+              attempt++;
+              var alt = p.replace(/\.(jpg|png|webp)$/, '-' + Date.now().toString().slice(-6) + '.$1');
+              return tryPut(alt);
+            }
+            input.disabled = false;
+            if (err) {
+              say(t('fUpErr') + (err === 'auth' ? t('badTok') : err), 'err');
+              return;
+            }
+            var a = arr();
+            if (typeof replaceIndex === 'number' && replaceIndex > -1 && a[replaceIndex]) {
+              a[replaceIndex].src = used;
+              a[replaceIndex].focal = '50% 50%';
+            } else {
+              a.push({ src: used, alt: '', focal: '50% 50%' });
+            }
+            save(a);
+            say(t('fUpOk') + ': ' + used, 'ok');
+            input.value = '';
+            clearRep();
+          });
+        })(path);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      clearRep();
+      if (!TYPES[file.type]) { say(t('fUpBadType'), 'err'); input.value = ''; return; }
+      if (file.size > MAX) { say(t('fUpBig'), 'err'); input.value = ''; return; }
+      var a = arr();
+      if (a.length < 4) { upload(file, -1); return; }
+      // أربع شرائح: نعرض الاستبدال بدل الرفض
+      say(t('fUpFull'));
+      var sel = el('select');
+      a.forEach(function (it, i) {
+        var o = el('option'); o.value = String(i);
+        o.textContent = (i + 1) + ' · ' + String(it.src || '').split('/').pop();
+        sel.appendChild(o);
+      });
+      var go = el('button', 'mini', t('fUpRep')); go.type = 'button';
+      go.addEventListener('click', function () { upload(file, parseInt(sel.value, 10)); });
+      var no = el('button', 'mini', t('fUpCancel')); no.type = 'button';
+      no.addEventListener('click', function () { input.value = ''; clearRep(); say(''); });
+      rep.innerHTML = ''; rep.appendChild(sel); rep.appendChild(go); rep.appendChild(no);
+      rep.hidden = false;
+    });
+    return box;
   }
 
   function section(id, titleKey, sub) {
