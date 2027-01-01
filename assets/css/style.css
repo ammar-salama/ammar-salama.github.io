@@ -97,7 +97,7 @@ html.has-cursor .cursor{display:grid}
   display:flex;align-items:center;justify-content:space-between;gap:24px;
   padding:22px var(--pad);
   transition:padding .4s var(--ease),background-color .4s var(--ease),border-color .4s var(--ease),backdrop-filter .4s;
-  border-block-end:1px solid transparent;
+  border-block-end:2px solid transparent;
 }
 .site-head:not(.is-stuck){background:linear-gradient(to bottom,rgba(13,12,10,.78) 0%,rgba(13,12,10,.42) 55%,rgba(13,12,10,0) 100%)}
 .site-head.is-stuck{
