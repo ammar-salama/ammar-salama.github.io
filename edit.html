@@ -1017,6 +1017,8 @@
       var gb = el('div', 'num-item');
       gb.appendChild(pairField(['skills', 'groups', gi, 'title'], 'fSkillG'));
       (g.items || []).forEach(function (it, ii) {
+        // بند بلا نص في اللغتين لا يُعرض في اللوحة، فلا يُنتج نقطة بلا كلام
+        if (!String((it && it.en) || '').trim() && !String((it && it.ar) || '').trim()) return;
         gb.appendChild(pairField(['skills', 'groups', gi, 'items', ii], 'fSkillI'));
       });
       sk.body.appendChild(gb);

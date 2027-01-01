@@ -111,6 +111,7 @@ html.has-cursor .cursor{display:grid}
   display:none;
 }
 .brand-name{font-family:var(--kufi);font-size:13px;letter-spacing:.26em;text-transform:uppercase;font-variant-caps:all-small-caps}
+html[dir="rtl"] .brand-name{letter-spacing:0;text-transform:none;font-variant-caps:normal;font-size:15px}
 .site-nav{display:flex;align-items:center;gap:clamp(16px,2.6vw,38px)}
 .site-nav a{
   font-family:var(--thin);font-size:20px;line-height:1;
@@ -158,14 +159,15 @@ html[data-lang="en"] .hero-line{max-width:44ch}
 }
 .hero-media{position:absolute;inset:0;z-index:-2}
 /* صورة الواجهة كاملة بنسبتها: عرض الحاوية كاملًا والارتفاع يتبع الصورة، بلا قصّ */
-.hero--full{padding:0;min-height:0!important;display:block}
+.hero--full{padding:0;min-height:100svh;display:grid;align-content:center}
 .hero--full .hero-veil{position:absolute;inset:0;z-index:2;
   background:linear-gradient(180deg,rgba(13,12,10,.74) 0%,rgba(13,12,10,.46) 38%,rgba(13,12,10,.22) 68%,rgba(13,12,10,.78) 100%)}
 .hero--full .hero-media{position:relative;inset:auto;z-index:0}
 .hero--full .slide{position:relative;inset:auto;clip-path:none!important;transition:none!important}
 .hero--full .slide .art{position:relative;transform:none!important;transition:none!important}
 .hero--full .hero-img{position:relative;width:100%;height:auto;object-fit:contain;display:block}
-.hero--full .hero-inner{position:absolute;inset-block-start:clamp(88px,16vh,180px);inset-inline:0;margin-inline:auto;padding-inline:var(--pad);z-index:3}
+.hero--full .hero-inner{position:absolute;inset-block:0;inset-inline:0;margin-inline:auto;padding-inline:var(--pad);z-index:3;
+  display:grid;align-content:center;justify-items:stretch;text-align:start}
 /* شاشة قصيرة جدًا فقط: يُقصّ بحسب نقطة التركيز */
 @media (max-height:560px){ .hero--full .hero-img{max-height:100svh;object-fit:cover} }
 /* الشاشات الضيقة: الصورة كاملة والنص تحتها، فلا يتراكب النص مع القسم التالي */
@@ -230,6 +232,10 @@ html[dir="ltr"] .slide{--from:inset(0 100% 0 0)}
     radial-gradient(120% 100% at 50% 50%,transparent 40%,rgba(13,12,10,.55) 100%);
 }
 .hero-inner{max-width:var(--maxw);width:100%;margin:0 auto;display:grid;gap:clamp(14px,2.2vh,26px)}
+/* حدّ خارجي وظلّ خفيفان ليُقرأ النص فوق الصورة في اللغتين */
+.hero--full .eyebrow,.hero--full .hero-name,.hero--full .hero-line{
+  -webkit-text-stroke:.4px rgba(0,0,0,.55);
+  text-shadow:0 1px 3px rgba(0,0,0,.85),0 6px 22px rgba(0,0,0,.65)}
 .eyebrow{
   font-family:var(--thin);font-size:clamp(18px,1.6vw,22px);line-height:1;
   color:var(--stone);letter-spacing:.02em;
@@ -710,7 +716,7 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
 }
 .skill-list{position:relative;display:grid;gap:10px;padding-inline-start:0;margin:0;list-style:none}
 .skill-list::before{content:"";position:absolute;inset-block-start:8px;inset-block-end:8px;inset-inline-start:3px;width:1px;background:var(--line)}
-.skill-item::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px var(--bg)}
+.skill-item::before{content:"";flex:none;align-self:center;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px var(--bg);transform:translateY(.02em)}
 .skill-item{
   position:relative;
   display:flex;align-items:center;gap:12px;
@@ -857,7 +863,7 @@ html[dir="rtl"] .slide:not(.no-mirror) .hero-img{transform:scaleX(-1);transition
 html[dir="rtl"] .hero.hero--flip-text .hero-inner{margin-inline-start:0;margin-inline-end:auto;text-align:left}
 html[dir="ltr"] .hero.hero--flip-text .hero-inner{text-align:left}
 /* شهادة التعليم */
-.cert{margin:0 0 clamp(22px,3vh,34px);display:grid;gap:12px;justify-items:center}
+.cert{margin:clamp(22px,3.4vh,38px) 0 clamp(22px,3vh,34px);display:grid;gap:12px;justify-items:center}
 .cert-img{display:block;width:100%;height:auto;background:#14120e}
 .cert-cap{font-family:var(--naskh);font-size:clamp(15px,1.3vw,18px);color:var(--muted);max-width:52ch}
 /* ارتفاع السطر للنص العربي: يمنع قصّ النقاط والتشكيل في الوسوم والأرقام */
