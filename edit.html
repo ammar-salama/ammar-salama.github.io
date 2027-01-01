@@ -178,6 +178,7 @@
 
 <div class="bar">
   <div class="status" id="status"></div>
+  <button class="btn" id="restoreBtn" type="button" disabled>Restore last save</button>
   <button class="btn" id="reloadBtn" type="button" disabled>Reload</button>
   <button class="btn primary" id="saveBtn" type="button" disabled>Save</button>
 </div>
@@ -227,6 +228,10 @@
     down:    { en: 'Move down', ar: 'أسفل' },
     del:     { en: 'Delete', ar: 'احذف' },
     drag:    { en: 'Drag to reorder', ar: 'اسحب للترتيب' },
+    restore: { en: 'Restore last save', ar: 'استعادة آخر حفظ' },
+    restoreQ:{ en: 'Load the last saved copy into the form? Your current unsaved changes will be replaced. Nothing is published until you press Save.', ar: 'تحميل نسخة آخر حفظ في النموذج؟ ستُستبدل تعديلاتك غير المحفوظة. لا يُنشر شيء حتى تضغط «حفظ».' },
+    restoreOk:{ en: 'Last saved copy loaded. Press Save to publish it.', ar: 'حُمّلت نسخة آخر حفظ. اضغط «حفظ» لنشرها.' },
+    restoreNone:{ en: 'No saved copy on this device yet.', ar: 'لا توجد نسخة محفوظة على هذا الجهاز بعد.' },
     forgetQ: { en: 'Remove the token from this device?', ar: 'أمسح المفتاح من هذا الجهاز؟' },
     dirty:   { en: 'Unsaved changes.', ar: 'تغييرات غير محفوظة.' },
     clean:   { en: 'All changes saved.', ar: 'كل التغييرات محفوظة.' },
@@ -314,6 +319,9 @@
   };
 
   var state = { lang: 'en', token: '', data: null, sha: '', dirty: false, busy: false };
+  var LAST_KEY = 'ammar-last-save';
+  function lastSaved() { try { return localStorage.getItem(LAST_KEY) || ''; } catch (e) { return ''; } }
+  function rememberSave(data) { try { localStorage.setItem(LAST_KEY, JSON.stringify(data)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
   function t(k) { return (L[k] && L[k][state.lang]) || (L[k] && L[k].en) || k; }
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
@@ -338,6 +346,7 @@
     $('gateNote').textContent = t('gateN');
     $('saveBtn').textContent = t('save');
     $('reloadBtn').textContent = t('reload');
+    $('restoreBtn').textContent = t('restore');
     if (state.data) { countText(); render(); }
     if (!state.busy) {
       if (!state.data) { setStatus(t('notConn')); $('saveBtn').disabled = true; }
@@ -389,6 +398,7 @@
         $('panel').classList.remove('hidden');
         $('forgetBtn').classList.remove('hidden');
         $('reloadBtn').disabled = false;
+        $('restoreBtn').disabled = !lastSaved();
         countText(); render(); markDirty(false);
         window.scrollTo(0, 0);
       })
@@ -493,7 +503,18 @@
 
   /* يُنشئ صفحات كل الأعمال ويحفظها في التزام واحد عبر Git Data API */
   function commitWorkPages() {
-    var c = state.data;
+    // الصفحات تُبنى من نسخة المستودع نفسها لا من نسخة الذاكرة، حتى لا يكتب كاتبان فوق بعضهما
+    var GHC = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+    return fetch(GHC + '/contents/data/content.json?ref=main&t=' + Date.now(), { headers: headers(), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var c = state.data;
+        if (j && j.content) { try { c = JSON.parse(b64decode(j.content)); } catch (e) { c = state.data; } }
+        return buildPages(c);
+      });
+  }
+
+  function buildPages(c) {
     var ids = (c.works.videos || []).map(function (v) { return v.id; });
     var GH = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
     var tree = [];
@@ -559,6 +580,8 @@
         state.busy = false;
         if (res.ok && res.j && res.j.commit) {
           state.sha = res.j.content.sha;
+          rememberSave(state.data);
+          $('restoreBtn').disabled = false;
           markDirty(false);
           var commit = res.j.commit.sha;
           setStatus(t('pagesBusy'));
@@ -1313,8 +1336,16 @@
     state.token = ''; state.data = null; state.sha = ''; state.dirty = false;
     try { localStorage.removeItem(TOK_KEY); } catch (e) {}
     $('sections').innerHTML = ''; $('count').textContent = '';
-    $('saveBtn').disabled = true; $('reloadBtn').disabled = true;
+    $('saveBtn').disabled = true; $('reloadBtn').disabled = true; $('restoreBtn').disabled = !lastSaved();
     setStatus(''); showGate();
+  });
+  $('restoreBtn').addEventListener('click', function () {
+    var raw = lastSaved();
+    if (!raw) { setStatus(t('restoreNone'), 'err'); return; }
+    if (!window.confirm(t('restoreQ'))) return;
+    var d; try { d = JSON.parse(raw); } catch (e) { setStatus(t('restoreNone'), 'err'); return; }
+    state.data = d; countText(); render(); markDirty(true);
+    setStatus(t('restoreOk'), 'ok');
   });
   $('saveBtn').addEventListener('click', save);
   $('reloadBtn').addEventListener('click', function () {
