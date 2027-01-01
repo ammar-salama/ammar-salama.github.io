@@ -51,8 +51,11 @@
   .body{padding:0 18px 18px}
   .field{margin-block-end:14px}
   .hero-list{display:flex;flex-direction:column;gap:10px;margin-block:8px}
-  .hero-row{display:grid;grid-template-columns:1fr 110px 110px auto;gap:10px;align-items:end;
+  .hero-row{display:grid;grid-template-columns:86px 1fr 100px 100px auto;gap:10px;align-items:center;
     border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:10px}
+  .hero-prev{width:86px;height:56px;border-radius:8px;overflow:hidden;background:#1b1815;
+    border:1px solid rgba(255,255,255,.10);background-size:cover;background-position:50% 50%}
+  .hero-note{font-size:12px;color:var(--muted);margin-block-start:6px}
   .hero-row .field{margin:0}
   .hero-acts{display:flex;gap:6px;align-items:center}
   button.mini{font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);
@@ -60,7 +63,9 @@
   button.mini:hover{background:rgba(255,255,255,.12)}
   button.mini:disabled{opacity:.35;cursor:not-allowed}
   button.mini.danger{border-color:rgba(220,90,90,.5);color:#e79393}
-  @media (max-width:720px){.hero-row{grid-template-columns:1fr 1fr;}}
+  @media (max-width:720px){.hero-row{grid-template-columns:64px 1fr;}
+    .hero-prev{width:64px;height:42px}
+    .hero-row .hero-acts{grid-column:1 / -1;justify-content:flex-end}}
 
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .pair .lab{grid-column:1 / -1;display:flex;align-items:center;gap:8px}
@@ -239,12 +244,15 @@
     fYearFrom:{ en: 'Copyright from', ar: 'الحقوق من سنة' },
     fHeroImgs:{ en: 'Hero images', ar: 'صور الواجهة' },
     fHeroSrc: { en: 'Image file', ar: 'ملف الصورة' },
-    fFocalX:  { en: 'Focal point X %', ar: 'نقطة التركيز أفقياً ٪' },
-    fFocalY:  { en: 'Focal point Y %', ar: 'نقطة التركيز رأسياً ٪' },
+    fFocalX:  { en: 'Focal X %', ar: 'التركيز أفقياً ٪' },
+    fFocalY:  { en: 'Focal Y %', ar: 'التركيز رأسياً ٪' },
     fHeroUp:  { en: 'Up', ar: 'أعلى' },
     fHeroDown:{ en: 'Down', ar: 'أسفل' },
     fHeroDel: { en: 'Remove', ar: 'حذف' },
     fHeroAdd: { en: 'Add image', ar: 'إضافة صورة' },
+    fHeroAlt: { en: 'Alt text (screen reader)', ar: 'النص البديل (لقارئ الشاشة)' },
+    fHeroInt: { en: 'Slide interval (seconds)', ar: 'مدة الشريحة (ثانية)' },
+    fHeroMax: { en: 'Four images at most — the hero shows the first four in order.', ar: 'أربع صور كحد أقصى — تعرض الواجهة أول أربع بالترتيب.' },
     fWatch:  { en: 'Card hover label', ar: 'تسمية المؤشر' },
     fClose:  { en: 'Close button', ar: 'زر الإغلاق' },
     fEmpty:  { en: 'Empty state', ar: 'لا أعمال' },
@@ -462,10 +470,28 @@
       src.setAttribute('list', 'heroFiles');
       src.setAttribute('dir', 'ltr');
       src.value = item.src || '';
-      src.addEventListener('input', function () { var a = arr(); a[i].src = src.value; markDirty(true); });
+      src.addEventListener('input', function () { var a = arr(); a[i].src = src.value; markDirty(true); paintPrev(); });
       var srcWrap = el('div', 'field');
       srcWrap.appendChild(el('label', null, t('fHeroSrc')));
       srcWrap.appendChild(src);
+      var altIn = el('input');
+      altIn.type = 'text';
+      altIn.value = item.alt || '';
+      altIn.addEventListener('input', function () { var a = arr(); a[i].alt = altIn.value; markDirty(true); });
+      var altWrap = el('div', 'field');
+      altWrap.appendChild(el('label', null, t('fHeroAlt')));
+      altWrap.appendChild(altIn);
+      srcWrap.appendChild(altWrap);
+
+      // معاينة حيّة للقصّ: تُظهر أثر نقطة التركيز على الصورة نفسها
+      var prev = el('div', 'hero-prev');
+      prev.setAttribute('aria-hidden', 'true');
+      function paintPrev() {
+        var a = arr(); var it = a[i] || {};
+        prev.style.backgroundImage = it.src ? 'url("' + it.src + '")' : 'none';
+        prev.style.backgroundPosition = it.focal || '50% 50%';
+      }
+      r.appendChild(prev);
       r.appendChild(srcWrap);
 
       var focal = String(item.focal || '50% 50%').split(/\s+/);
@@ -475,6 +501,7 @@
         var a = arr();
         a[i].focal = Math.max(0, Math.min(100, fx)) + '% ' + Math.max(0, Math.min(100, fy)) + '%';
         markDirty(true);
+        paintPrev();
       }
       var xIn = el('input'); xIn.type = 'number'; xIn.min = '0'; xIn.max = '100'; xIn.value = String(fx);
       xIn.addEventListener('input', function () { fx = parseInt(xIn.value, 10); if (isNaN(fx)) fx = 50; applyFocal(); });
@@ -496,6 +523,7 @@
       del.addEventListener('click', function () { var a = arr(); a.splice(i, 1); save(a); });
       acts.appendChild(up); acts.appendChild(down); acts.appendChild(del);
       r.appendChild(acts);
+      paintPrev();
       return r;
     }
     function rebuild() {
@@ -506,12 +534,30 @@
 
     var add = el('button', 'mini', t('fHeroAdd'));
     add.type = 'button';
+    add.disabled = arr().length >= 4;
     add.addEventListener('click', function () {
       var a = arr();
+      if (a.length >= 4) return;
       a.push({ src: 'assets/img/hero/hero-1.jpg', alt: '', focal: '50% 50%' });
       save(a);
     });
     wrap.appendChild(add);
+    wrap.appendChild(el('p', 'hero-note', t('fHeroMax')));
+
+    // مدة تبديل الشرائح: القيمة محفوظة بالمللي ثانية وتُعرض بالثواني
+    var ivWrap = el('div', 'field');
+    ivWrap.appendChild(el('label', null, t('fHeroInt')));
+    var iv = el('input');
+    iv.type = 'number'; iv.min = '2'; iv.max = '30'; iv.step = '1';
+    var cur = getIn(['hero', 'interval']);
+    iv.value = String(Math.round((typeof cur === 'number' && cur > 0 ? cur : 6000) / 1000));
+    iv.addEventListener('input', function () {
+      var s = parseInt(iv.value, 10); if (isNaN(s)) s = 6;
+      s = Math.max(2, Math.min(30, s));
+      setIn(['hero', 'interval'], s * 1000); markDirty(true);
+    });
+    ivWrap.appendChild(iv);
+    wrap.appendChild(ivWrap);
     return wrap;
   }
 
