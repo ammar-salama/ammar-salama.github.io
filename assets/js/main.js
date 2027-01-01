@@ -429,7 +429,7 @@
     state.heroInterval = c.hero.interval || 6000;
     state.slides = [];
     images.forEach(function (it, i) {
-      var s = el('div', 'slide' + (i === 0 ? ' is-active' : ''));
+      var s = el('div', 'slide' + (i === 0 ? ' is-active' : '') + (it.mirror === false ? ' no-mirror' : ''));
       var art = el('div', 'art hero-art v' + (i % 3));
       var img = el('img', 'cover-img hero-img');
       img.alt = it.alt || '';
@@ -444,7 +444,7 @@
       media.appendChild(s);
       state.slides.push(s);
     });
-    if (state.slides.length) loadSlide(0);
+    if (state.slides.length) { loadSlide(0); setTimeout(syncHeroMirror, 0); }
     if (state.slides.length > 1 && !reduce.matches) startSlides();
     return sec;
   }
@@ -454,6 +454,14 @@
     var img = s.querySelector('img');
     if (img && !img.getAttribute('src') && img.dataset.src) img.src = img.dataset.src;
   }
+  function syncHeroMirror() {
+    var hero = document.querySelector('.hero');
+    if (!hero) return;
+    var active = hero.querySelector('.slide.is-active');
+    var flip = active && active.classList.contains('no-mirror');
+    hero.classList.toggle('hero--flip-text', !!flip);
+  }
+
   function advanceSlide() {
     if (state.slides.length < 2) return;
     var next = (state.slideIndex + 1) % state.slides.length;
@@ -462,6 +470,7 @@
     state.slides[next].classList.add('is-active');
     state.slides[state.slideIndex].classList.remove('is-active');
     state.slideIndex = next;
+    syncHeroMirror();
   }
   function startSlides() {
     stopSlides();
@@ -600,10 +609,8 @@
     return out;
   }
   function buildCard(c, video, index) {
-    var vertical = video.format === 'vertical';
     var square = video.shape === 'square';
-    var li = el('li', 'card' + (video.featured ? ' card--feature' : '') + (vertical ? ' card--vertical' : '') + (square ? ' card--square' : ''));
-    li.setAttribute('data-cat', video.category || 'other');
+    var li = el('li', 'card' + (video.featured ? ' card--feature' : '') + (square ? ' card--square' : ''));
     li.style.setProperty('--i', String(index % 6));
 
     var btn = el('button', 'card-btn');
@@ -617,7 +624,7 @@
     img.decoding = 'async';
     var yt = parseYouTube(video.id);
     if (yt.id) img.setAttribute('data-yt', yt.id);
-    var startIdx = (video.format === 'vertical') ? YT_SIZES.length - 1 : 2;
+    var startIdx = 2;
     var queue = coverSources(video, index, yt.id, startIdx);
     var qi = 0;
     function tryNext() {
@@ -633,7 +640,7 @@
     };
     img.addEventListener('error', tryNext);
     img.addEventListener('load', function () { if (img.naturalWidth > 0) li.classList.add('has-photo'); });
-    if (yt.id && video.format !== 'vertical') img.__reload(startIdx); else tryNext();
+    if (yt.id) img.__reload(startIdx); else tryNext();
     art.appendChild(img);
     art.appendChild(el('span', 'cover-shade'));
     cover.appendChild(art);
@@ -986,54 +993,26 @@
     // صف التصنيفات أُزيل: الأعمال شبكة واحدة، والمصغّرات تكفي لتمييز النوع
 
     var all = c.works.videos || [];
-    var landscape = [], vertical = [];
-    all.forEach(function (v, i) { (v.format === 'vertical' ? vertical : landscape).push({ v: v, i: i }); });
 
     var grid = el('ul', 'grid');
     grid.id = 'grid';
-    landscape.forEach(function (x) { grid.appendChild(buildCard(c, x.v, x.i)); });
+    all.forEach(function (v, i) { grid.appendChild(buildCard(c, v, i)); });
     sec.appendChild(grid);
-
-    var reelsWrap = el('div', 'reels');
-    reelsWrap.hidden = true;
-    if (vertical.length) {
-      reelsWrap.hidden = false;
-      var rhead = el('div', 'sec-head reveal');
-      var rh = el('h3', 'reels-title');
-      rh.appendChild(both(c.works.reelsTitle || { en: 'Reels', ar: 'ريلز' }));
-      rhead.appendChild(rh);
-      reelsWrap.appendChild(rhead);
-      var rgrid = el('ul', 'reels-grid');
-      vertical.forEach(function (x) { rgrid.appendChild(buildCard(c, x.v, x.i)); });
-      reelsWrap.appendChild(rgrid);
-    }
-    sec.appendChild(reelsWrap);
 
     var empty = el('p', 'empty');
     empty.hidden = true;
     empty.appendChild(both(c.ui.empty));
     sec.appendChild(empty);
-    state.grid = grid; state.empty = empty; state.reels = reelsWrap;
+    state.grid = grid; state.empty = empty; state.reels = null;
     return sec;
   }
   function setFilter(btn, key) {
     state.filter = key;
-    document.querySelectorAll('.filters .chip').forEach(function (b) {
-      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-    });
-    var shown = 0, shownVertical = 0;
-    document.querySelectorAll('.works .card').forEach(function (card) {
-      var isV = card.classList.contains('card--vertical');
-      // شريحة صنف تعرض الأعمال الأفقية وحدها؛ الريلز لها شريحتها و«الكل»
-      var on = key === 'all' ? true
-        : (key === 'reels' ? isV : (!isV && card.getAttribute('data-cat') === key));
-      card.hidden = !on;
-      if (on) { shown++; if (card.classList.contains('card--vertical')) shownVertical++; }
-    });
-    if (state.reels) state.reels.hidden = shownVertical === 0;
-    if (state.grid) state.grid.hidden = (shown - shownVertical) === 0;
-    state.empty.hidden = (shown !== 0);
-    layoutRows(Array.prototype.slice.call(state.grid.querySelectorAll('.card')).filter(function (c2) { return !c2.hidden; }));
+    var shown = 0;
+    document.querySelectorAll('.works .card').forEach(function (card) { card.hidden = false; shown++; });
+    if (state.grid) state.grid.hidden = shown === 0;
+    state.empty.hidden = shown !== 0;
+    layoutRows(Array.prototype.slice.call(state.grid.querySelectorAll('.card')));
   }
   // مقاس الغلاف يتبع عرض البطاقة المرسوم فعلًا مضروبًا في 2
   function applyCoverSizes(cards) {
@@ -1110,6 +1089,28 @@
   }
 
   /* ---------- education ---------- */
+  /* الشهادة تُفتح كبيرة عند الضغط، بلا مكتبات */
+  function openCert(cert, alt) {
+    var ov = el('div', 'cert-overlay');
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    var img = el('img', 'cert-full');
+    img.src = cert.image;
+    img.alt = alt;
+    var btn = el('button', 'cert-close', '✕');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Close');
+    ov.appendChild(img); ov.appendChild(btn);
+    function shut() { document.removeEventListener('keydown', onKey); document.documentElement.classList.remove('has-overlay'); if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    function onKey(e) { if (e.key === 'Escape') shut(); }
+    btn.addEventListener('click', shut);
+    ov.addEventListener('click', function (e) { if (e.target === ov) shut(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+    document.documentElement.classList.add('has-overlay');
+    btn.focus();
+  }
+
   function buildEducation(c) {
     var sec = el('section', 'education');
     sec.id = 'education';
@@ -1118,6 +1119,31 @@
     head.appendChild(h2);
     sec.appendChild(head);
 
+    var cert = c.education.cert;
+    if (cert && cert.image) {
+      var fig = el('figure', 'cert');
+      var link = el('a', 'cert-link');
+      link.href = cert.image;
+      link.setAttribute('data-cert', '1');
+      link.setAttribute('aria-label', pick(cert.caption || {}));
+      var cimg = el('img', 'cert-img');
+      cimg.src = cert.image;
+      cimg.alt = pick(cert.caption || {});
+      cimg.loading = 'lazy';
+      cimg.decoding = 'async';
+      link.appendChild(cimg);
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        openCert(cert, pick(cert.caption || {}));
+      });
+      fig.appendChild(link);
+      if (cert.caption && (cert.caption.en || cert.caption.ar)) {
+        var cap = el('figcaption', 'cert-cap');
+        cap.appendChild(both(cert.caption));
+        fig.appendChild(cap);
+      }
+      sec.appendChild(fig);
+    }
     var ul = el('ul', 'edu-list');
     (c.education.entries || []).forEach(function (e) {
       var li = el('li', 'edu-item reveal');
@@ -1266,8 +1292,7 @@
 
     var foot = document.getElementById('foot');
     var yr = (c.meta && c.meta.year) || new Date().getFullYear();
-    var since = (c.meta && c.meta.since);
-    var yl = since ? (since + '\u2013' + yr) : String(yr);
+    var yl = String(yr);
     var copy = el('span');
     copy.appendChild(both({ en: '© ' + yl + ' ' + (c.hero.name.en || ''), ar: '© ' + yl + ' ' + (c.hero.name.ar || '') }));
     foot.replaceChildren(copy);
