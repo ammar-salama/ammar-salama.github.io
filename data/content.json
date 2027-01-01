@@ -132,231 +132,267 @@
         "title": {
           "en": "RealEstate Apartment Listing Film / Short-form",
           "ar": "فيلم إعلاني لشقة عقارية - نسخة قصيرة"
-        }
+        },
+        "reels": false
       },
       {
         "id": "3ZbP2S0rAgY",
         "title": {
           "en": "RealEstate Apartment Listing Film / Long-form",
           "ar": "فيلم إعلاني لشقة عقارية - نسخة طويلة"
-        }
+        },
+        "reels": false
       },
       {
         "id": "cQJ_MIaJhyk",
         "title": {
           "en": "Scientists of Tomorrow Film",
           "ar": "فيلم علماء الغد"
-        }
+        },
+        "reels": false
       },
       {
         "id": "XuxBSgzehw0",
         "title": {
           "en": "Application project - AlJazeera Media Institute",
           "ar": "مشروع تقديم - معهد الجزيرة الإعلامي"
-        }
+        },
+        "reels": false
       },
       {
         "id": "Q4eguuBPDmQ",
         "title": {
           "en": "We're All in This Together",
           "ar": "كلنا في هذا معًا"
-        }
+        },
+        "reels": false
       },
       {
         "id": "HwHdv-2ch_8",
         "title": {
           "en": "Tahayya - Video clip",
           "ar": "تحية - فيديو كليب"
-        }
+        },
+        "reels": false
       },
       {
         "id": "ekX8skInBiA",
         "title": {
           "en": "Dreamers - Stage Film",
           "ar": "الحالمون - فيلم مسرحي"
-        }
+        },
+        "reels": false
       },
       {
         "id": "-Zy2KIuG08k",
         "title": {
           "en": "Biruni University Visit Film"
-        }
+        },
+        "reels": false
       },
       {
         "id": "hrTwargwkD4",
         "title": {
           "en": "Closing Ceremony"
-        }
+        },
+        "reels": false
       },
       {
         "id": "LcepOFvwCvA",
         "title": {
           "en": "School Scientists"
-        }
+        },
+        "reels": false
       },
       {
         "id": "bKpKQPOBulc",
         "title": {
           "en": "Ramadan Iftar Students"
-        }
+        },
+        "reels": false
       },
       {
         "id": "Yge5G7sqsTw",
         "title": {
           "en": "Ramadan Decor"
-        }
+        },
+        "reels": false
       },
       {
         "id": "Djaa75WGP5w",
         "title": {
           "en": "Ramadan Art"
-        }
+        },
+        "reels": false
       },
       {
         "id": "xqCblW_UZdk",
         "title": {
           "en": "Parents Meeting Event"
-        }
+        },
+        "reels": false
       },
       {
         "id": "PZOKTVy8qKw",
         "title": {
           "en": "On Campus and Online Learning Promo"
-        }
+        },
+        "reels": false
       },
       {
         "id": "mNW6MNC_X9w",
         "title": {
           "en": "Features Square 1x1"
         },
-        "shape": "square"
+        "shape": "square",
+        "reels": false
       },
       {
         "id": "vdPTOnwOWfs",
         "title": {
           "en": "Graduates"
-        }
+        },
+        "reels": false
       },
       {
         "id": "0ZyRkqiNYac",
         "title": {
           "en": "Graduates Trend"
-        }
+        },
+        "reels": false
       },
       {
         "id": "K6SJxuma36Y",
         "title": {
           "en": "First School Day"
-        }
+        },
+        "reels": false
       },
       {
         "id": "6n4OSvI1DpI",
         "title": {
           "en": "Teknofest Trip"
-        }
+        },
+        "reels": false
       },
       {
         "id": "P2PV1nifPdo",
         "title": {
           "en": "Technology Olympiad RobotZone Event"
-        }
+        },
+        "reels": false
       },
       {
         "id": "gPxXLlJgSH8",
         "title": {
           "en": "Sultan Ahmed Masjid Trip"
-        }
+        },
+        "reels": false
       },
       {
         "id": "KdXg8vmH6tk",
         "title": {
           "en": "Student Council Elections"
-        }
+        },
+        "reels": false
       },
       {
         "id": "5yKMbRx7dQQ",
         "title": {
           "en": "Back to School Reel",
           "ar": "ريل العودة إلى المدرسة"
-        }
+        },
+        "reels": true
       },
       {
         "id": "FTVNS8FM0e4",
         "title": {
           "en": "Sports Day Olympic Stadium"
-        }
+        },
+        "reels": false
       },
       {
         "id": "_BjzOyAzfjY",
         "title": {
           "en": "Seniors Portraits"
-        }
+        },
+        "reels": false
       },
       {
         "id": "LmugipcC7uU",
         "title": {
           "en": "Seniors Jackets"
-        }
+        },
+        "reels": false
       },
       {
         "id": "a28fkCPoU1Q",
         "title": {
           "en": "Seniors Emirgan 02"
-        }
+        },
+        "reels": false
       },
       {
         "id": "fA81PV0xN1Q",
         "title": {
           "en": "Seniors Emirgan 01"
-        }
+        },
+        "reels": false
       },
       {
         "id": "7WoM2gn54_M",
         "title": {
           "en": "School Reel",
           "ar": "ريل المدرسة"
-        }
+        },
+        "reels": true
       },
       {
         "id": "8WD98ytNai4",
         "title": {
           "en": "Teachers Trend Reel",
           "ar": "ريل ترند المعلمين"
-        }
+        },
+        "reels": true
       },
       {
         "id": "BaiTRVzlOn0",
         "title": {
           "en": "School Day Schedule Reel",
           "ar": "ريل جدول اليوم الدراسي"
-        }
+        },
+        "reels": true
       },
       {
         "id": "SdR2_h8hg3s",
         "title": {
           "en": "Surveillance System Reel",
           "ar": "ريل نظام المراقبة"
-        }
+        },
+        "reels": true
       },
       {
         "id": "dRVALBk0ioo",
         "title": {
           "en": "First Day Reel",
           "ar": "ريل اليوم الأول"
-        }
+        },
+        "reels": true
       },
       {
         "id": "mMR5mbvYcjs",
         "title": {
           "en": "Eid Reel",
           "ar": "ريل العيد"
-        }
+        },
+        "reels": true
       },
       {
         "id": "reNuDa-4h-s",
         "title": {
           "en": "Seniors Reel"
-        }
+        },
+        "reels": true
       }
     ]
   },
