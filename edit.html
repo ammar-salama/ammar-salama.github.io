@@ -547,15 +547,16 @@
       paintPrev();
       return r;
     }
+    var add = el('button', 'mini', t('fHeroAdd'));
+    add.type = 'button';
+
     function rebuild() {
       list.innerHTML = '';
       arr().forEach(function (item, i) { list.appendChild(row(item, i)); });
+      add.disabled = arr().length >= 4;   // يتحدّث مع الحذف والإضافة
     }
     rebuild();
 
-    var add = el('button', 'mini', t('fHeroAdd'));
-    add.type = 'button';
-    add.disabled = arr().length >= 4;
     add.addEventListener('click', function () {
       var a = arr();
       if (a.length >= 4) return;
