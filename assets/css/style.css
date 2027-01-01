@@ -168,6 +168,11 @@ html[data-lang="en"] .hero-line{max-width:44ch}
 .hero--full .hero-inner{position:absolute;inset-block-start:clamp(88px,16vh,180px);inset-inline:0;margin-inline:auto;padding-inline:var(--pad);z-index:3}
 /* شاشة قصيرة جدًا فقط: يُقصّ بحسب نقطة التركيز */
 @media (max-height:560px){ .hero--full .hero-img{max-height:100svh;object-fit:cover} }
+/* الشاشات الضيقة: الصورة كاملة والنص تحتها، فلا يتراكب النص مع القسم التالي */
+@media (max-width:720px){
+  .hero--full .hero-inner{position:relative;inset:auto;padding-block:clamp(16px,3vh,26px) clamp(20px,4vh,34px);max-width:100%}
+  .hero--full .hero-veil{background:linear-gradient(180deg,rgba(13,12,10,.30) 0%,rgba(13,12,10,.10) 40%,rgba(13,12,10,0) 100%)}
+}
 .slide{
   position:absolute;inset:0;
   background:var(--bg-3);
