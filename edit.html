@@ -178,6 +178,7 @@
 
 <div class="bar">
   <div class="status" id="status"></div>
+  <button class="btn" id="previewBtn" type="button" disabled>Preview</button>
   <button class="btn" id="restoreBtn" type="button" disabled>Restore last save</button>
   <button class="btn" id="reloadBtn" type="button" disabled>Reload</button>
   <button class="btn primary" id="saveBtn" type="button" disabled>Save</button>
@@ -228,6 +229,11 @@
     down:    { en: 'Move down', ar: 'أسفل' },
     del:     { en: 'Delete', ar: 'احذف' },
     drag:    { en: 'Drag to reorder', ar: 'اسحب للترتيب' },
+    preview: { en: 'Preview', ar: 'معاينة' },
+    previewBusy:{ en: 'Building the preview…', ar: 'أبني المعاينة…' },
+    previewOk:{ en: 'Preview opened in a new tab. Nothing was published.', ar: 'فُتحت المعاينة في نافذة جديدة. لم يُنشر شيء.' },
+    previewErr:{ en: 'Preview failed: ', ar: 'تعذّرت المعاينة: ' },
+    previewBlocked:{ en: 'The browser blocked the preview tab. Allow pop-ups for this page and try again.', ar: 'منع المتصفح نافذة المعاينة. اسمح بالنوافذ المنبثقة لهذه الصفحة ثم أعد المحاولة.' },
     restore: { en: 'Restore last save', ar: 'استعادة آخر حفظ' },
     restoreQ:{ en: 'Load the last saved copy into the form? Your current unsaved changes will be replaced. Nothing is published until you press Save.', ar: 'تحميل نسخة آخر حفظ في النموذج؟ ستُستبدل تعديلاتك غير المحفوظة. لا يُنشر شيء حتى تضغط «حفظ».' },
     restoreOk:{ en: 'Last saved copy loaded. Press Save to publish it.', ar: 'حُمّلت نسخة آخر حفظ. اضغط «حفظ» لنشرها.' },
@@ -347,6 +353,7 @@
     $('saveBtn').textContent = t('save');
     $('reloadBtn').textContent = t('reload');
     $('restoreBtn').textContent = t('restore');
+    $('previewBtn').textContent = t('preview');
     if (state.data) { countText(); render(); }
     if (!state.busy) {
       if (!state.data) { setStatus(t('notConn')); $('saveBtn').disabled = true; }
@@ -399,6 +406,7 @@
         $('forgetBtn').classList.remove('hidden');
         $('reloadBtn').disabled = false;
         $('restoreBtn').disabled = !lastSaved();
+        $('previewBtn').disabled = false;
         countText(); render(); markDirty(false);
         window.scrollTo(0, 0);
       })
@@ -1339,6 +1347,42 @@
     $('saveBtn').disabled = true; $('reloadBtn').disabled = true; $('restoreBtn').disabled = !lastSaved();
     setStatus(''); showGate();
   });
+  /* معاينة غير منشورة: نافذة تعرض الموقع الحقيقي ببيانات اللوحة الحالية، بلا أي كتابة في المستودع */
+  function previewSite() {
+    if (!state.data) return;
+    var w = window.open('about:blank', 'ammar-preview');
+    if (!w) { setStatus(t('previewBlocked'), 'err'); return; }
+    setStatus(t('previewBusy'));
+    fetch('index.html?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (html) {
+        var lang = state.lang;
+        var data = JSON.stringify(state.data).replace(/</g, '\\u003c');
+        var inject = '<base href="' + location.origin + '/">'
+          + '<script>window.__PREVIEW_DATA__=' + data + ';'
+          + '(function(){var f=window.fetch;window.fetch=function(u,o){var s=String((u&&u.url)||u);'
+          + 'if(s.indexOf("data/content.json")>=0){return Promise.resolve(new Response(JSON.stringify(window.__PREVIEW_DATA__),{status:200,headers:{"content-type":"application/json"}}));}'
+          + 'return f(u,o);};'
+          + 'try{Object.defineProperty(window,"localStorage",{value:{getItem:function(k){return k==="ammar-lang"?"' + lang + '":null;},setItem:function(){},removeItem:function(){}}});}catch(e){}'
+          + '})();<\/script>'
+          + '<style>.pv-bar{position:fixed;inset-block-start:0;inset-inline:0;z-index:99999;background:#c3b39b;color:#0d0c0a;'
+          + 'font:600 13px/1.5 system-ui,sans-serif;padding:7px 14px;text-align:center;letter-spacing:.02em}'
+          + 'body{padding-block-start:0}.pv-bar + *{margin-block-start:0}</style>';
+        html = html.replace(/<html[^>]*>/, '<html lang="' + lang + '" dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '">')
+                   .replace('<head>', '<head>' + inject)
+                   .replace(/<body([^>]*)>/, '<body$1><div class="pv-bar">' + (lang === 'ar'
+                     ? 'معاينة غير منشورة — هذه ليست الموقع المنشور'
+                     : 'Preview — unsaved, not the published site') + '</div>');
+        var blob = new Blob([html], { type: 'text/html' });
+        var url = URL.createObjectURL(blob);
+        w.location.replace(url);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+        setStatus(t('previewOk'), 'ok');
+      })
+      .catch(function (err) { setStatus(t('previewErr') + String((err && err.message) || err), 'err'); });
+  }
+  $('previewBtn').addEventListener('click', previewSite);
+
   $('restoreBtn').addEventListener('click', function () {
     var raw = lastSaved();
     if (!raw) { setStatus(t('restoreNone'), 'err'); return; }

@@ -157,6 +157,15 @@ html[data-lang="en"] .hero-line{max-width:44ch}
   isolation:isolate;
 }
 .hero-media{position:absolute;inset:0;z-index:-2}
+/* صورة الواجهة كاملة بنسبتها: عرض الحاوية كاملًا والارتفاع يتبع الصورة، بلا قصّ */
+.hero--full{padding:0;min-height:0;display:block}
+.hero--full .hero-media{position:relative;inset:auto;z-index:0}
+.hero--full .slide{position:relative;inset:auto;clip-path:none!important;transition:none!important}
+.hero--full .slide .art{position:relative;transform:none!important;transition:none!important}
+.hero--full .hero-img{position:relative;width:100%;height:auto;object-fit:contain;display:block}
+.hero--full .hero-inner{position:absolute;inset-block-start:clamp(88px,16vh,180px);inset-inline:0;margin-inline:auto;padding-inline:var(--pad);z-index:3}
+/* شاشة قصيرة جدًا فقط: يُقصّ بحسب نقطة التركيز */
+@media (max-height:560px){ .hero--full .hero-img{max-height:100svh;object-fit:cover} }
 .slide{
   position:absolute;inset:0;
   background:var(--bg-3);

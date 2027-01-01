@@ -441,6 +441,8 @@
       img.loading = i === 0 ? 'eager' : 'lazy';
       img.decoding = 'async';
       if (i === 0) img.fetchPriority = 'high';
+      if (it.srcset) img.setAttribute('srcset', it.srcset);
+      if (it.sizes) img.setAttribute('sizes', it.sizes);
       img.dataset.src = it.src;
       art.appendChild(img);
       s.appendChild(art);
@@ -448,6 +450,7 @@
       state.slides.push(s);
     });
     hero.classList.toggle('hero--single', state.slides.length === 1);
+    hero.classList.toggle('hero--full', state.slides.length === 1);
     if (state.slides.length) {
       loadSlide(0); setTimeout(syncHeroMirror, 0);
       requestAnimationFrame(function () { requestAnimationFrame(function () {
@@ -1350,8 +1353,11 @@
           if (e.key === 'Escape' && state.openCard) closePlayer(state.openCard, state.openCard.querySelector('.player'));
         });
       })
-      .catch(function () {
-        document.getElementById('main').innerHTML = '<p class="empty" style="padding:120px 20px;text-align:center">The content file could not be loaded.</p>';
+      .catch(function (err) {
+        // إن نجح الرسم ثم فشل تهيئة ثانوي، تبقى الصفحة كما هي ولا تُستبدل برسالة خطأ
+        var main = document.getElementById('main');
+        if (main && main.children.length) { try { console.warn(err); } catch (e) {} return; }
+        main.innerHTML = '<p class="empty" style="padding:120px 20px;text-align:center">The content file could not be loaded.</p>';
         document.documentElement.setAttribute('data-ready', '1');
       });
   }
