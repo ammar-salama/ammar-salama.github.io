@@ -762,11 +762,12 @@ html:not([data-ready]) body{visibility:hidden}
   /* زر البريد للشاشات الكبيرة فقط؛ واتساب يبقى في كل المقاسات */
   .mail-fab{display:none}
   /* زرّان في صفّ واحد، 44 بكسل لكل واحد: بصمة زرّ واحد بدل زرّين متراكمين */
-  .wa-fab{inset-block-end:14px;inset-inline-start:14px;width:44px;height:44px}
-  .mail-fab{inset-block-end:14px;inset-inline-start:66px}
+  /* يُرفع عن الحافة السفلية بمقدار 24 بكسل + منطقة الأمان في الهواتف ذات مؤشّر سفلي */
+  .wa-fab{inset-block-end:calc(24px + env(safe-area-inset-bottom, 0px));inset-inline-start:16px;width:44px;height:44px}
+  .mail-fab{inset-block-end:calc(24px + env(safe-area-inset-bottom, 0px));inset-inline-start:70px}
   .wa-fab.is-flipped{inset-inline-start:auto;inset-inline-end:14px}
   .mail-fab.is-flipped{inset-inline-start:auto;inset-inline-end:66px}
-  .wa-fab.is-row{inset-block-end:var(--row-bottom,14px)}
+  .wa-fab.is-row{inset-block-end:var(--row-bottom, calc(24px + env(safe-area-inset-bottom, 0px)))}
   .mail-fab.is-row{inset-block-end:var(--row-bottom,14px);inset-inline-start:66px}
   .mail-fab.is-flipped.is-row{inset-inline-start:auto;inset-inline-end:66px}
   .mail-fab .wa-glyph svg{width:22px;height:22px}
