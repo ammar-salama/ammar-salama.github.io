@@ -283,6 +283,10 @@
     });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    // الصور البطيئة تزحزح النص بعد التمرير، فتُعاد الموضعة عند كل صورة تُحمَّل
+    document.addEventListener('load', function (e) {
+      if (e.target && e.target.tagName === 'IMG' && !ticking && !anyHover()) place();
+    }, true);
     if ('ResizeObserver' in window) {
       new ResizeObserver(function () { if (!ticking && !anyHover()) place(); }).observe(document.body);
     }
