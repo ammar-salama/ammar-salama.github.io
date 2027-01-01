@@ -364,6 +364,7 @@
     update();
     requestAnimationFrame(update);
     setTimeout(update, 250);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
   }
 
   function initMenu() {
