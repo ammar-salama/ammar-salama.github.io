@@ -1104,6 +1104,9 @@
       var h3 = el('h3', 'skill-title'); h3.appendChild(both(g.title)); box.appendChild(h3);
       var ul = el('ul', 'skill-list');
       (g.items || []).forEach(function (item) {
+        // سطر بلا نص في هذه اللغة لا يُرسم، فلا تظهر نقطة وحدها
+        var txt = pick(item);
+        if (!txt || !String(txt).trim()) return;
         var li = el('li', 'skill-item');
         li.appendChild(both(item));
         ul.appendChild(li);
