@@ -286,7 +286,7 @@
     fMenu:    { en: 'Menu button (screen reader)', ar: 'زر القائمة (قارئ الشاشة)' },
     fCert:    { en: 'Certificate', ar: 'الشهادة' },
     fCertImg: { en: 'Certificate image path', ar: 'مسار صورة الشهادة' },
-    fCertCap: { en: 'Certificate caption', ar: 'تسمية الشهادة' },
+    fCertCap: { en: 'Certificate alt text (screen readers)', ar: 'النص البديل للشهادة (قارئ الشاشة)' },
     fHeroMax: { en: 'The hero shows four slides at most, in this order.', ar: 'تعرض الواجهة أربع شرائح كحد أقصى، بهذا الترتيب.' },
     fUpTitle:{ en: 'Upload a new image from your device', ar: 'رفع صورة جديدة من جهازك' },
     fUpHint: { en: 'JPG, PNG or WebP, up to 3 MB. The file is written to assets/img/hero/ and committed straight away; the slide is added to the content when you press Save.', ar: 'JPG أو PNG أو WebP، حتى 3 ميغابايت. يُكتب الملف في assets/img/hero/ ويُحفظ مباشرة، وتُضاف الشريحة إلى المحتوى عند الضغط على حفظ.' },
@@ -910,7 +910,7 @@
     }
     img.addEventListener('input', paint);
     wrap.appendChild(prev);
-    wrap.appendChild(pairField(['education', 'cert', 'caption'], 'fCertCap'));
+    wrap.appendChild(pairField(['education', 'cert', 'alt'], 'fCertCap'));
     paint();
     return wrap;
   }

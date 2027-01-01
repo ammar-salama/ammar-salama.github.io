@@ -594,9 +594,9 @@
   ],
   "cert": {
    "image": "assets/img/education/aljazeera-diploma.jpg",
-   "caption": {
-    "en": "TV Filming & Montage Diploma — Al Jazeera Media Training & Development Centre, Doha, 2016. 150 training hours.",
-    "ar": "دبلوم التصوير والمونتاج التلفزيوني — مركز الجزيرة للتدريب والتطوير، الدوحة، 2016. 150 ساعة تدريبية."
+   "alt": {
+    "en": "TV Filming & Montage Diploma — Al Jazeera Media Training & Development Centre, Doha, Qatar, 2016.",
+    "ar": "دبلوم التصوير والمونتاج التلفزيوني — مركز الجزيرة للتدريب والتطوير، الدوحة، قطر، 2016."
    }
   }
  },

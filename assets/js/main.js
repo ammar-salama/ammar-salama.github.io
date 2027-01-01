@@ -1119,31 +1119,6 @@
     head.appendChild(h2);
     sec.appendChild(head);
 
-    var cert = c.education.cert;
-    if (cert && cert.image) {
-      var fig = el('figure', 'cert');
-      var link = el('a', 'cert-link');
-      link.href = cert.image;
-      link.setAttribute('data-cert', '1');
-      link.setAttribute('aria-label', pick(cert.caption || {}));
-      var cimg = el('img', 'cert-img');
-      cimg.src = cert.image;
-      cimg.alt = pick(cert.caption || {});
-      cimg.loading = 'lazy';
-      cimg.decoding = 'async';
-      link.appendChild(cimg);
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
-        openCert(cert, pick(cert.caption || {}));
-      });
-      fig.appendChild(link);
-      if (cert.caption && (cert.caption.en || cert.caption.ar)) {
-        var cap = el('figcaption', 'cert-cap');
-        cap.appendChild(both(cert.caption));
-        fig.appendChild(cap);
-      }
-      sec.appendChild(fig);
-    }
     var ul = el('ul', 'edu-list');
     (c.education.entries || []).forEach(function (e) {
       var li = el('li', 'edu-item reveal');
@@ -1156,6 +1131,23 @@
       ul.appendChild(li);
     });
     sec.appendChild(ul);
+    // الشهادة في آخر القسم، بلا أي نص بجانبها: الصورة وحدها مع نص بديل
+    var cert = c.education.cert;
+    if (cert && cert.image) {
+      var fig = el('figure', 'cert');
+      var link = el('a', 'cert-link');
+      link.href = cert.image;
+      link.setAttribute('aria-label', pick(cert.alt || {}));
+      var cimg = el('img', 'cert-img');
+      cimg.src = cert.image;
+      cimg.alt = pick(cert.alt || {});
+      cimg.loading = 'lazy';
+      cimg.decoding = 'async';
+      link.appendChild(cimg);
+      link.addEventListener('click', function (e) { e.preventDefault(); openCert(cert, pick(cert.alt || {})); });
+      fig.appendChild(link);
+      sec.appendChild(fig);
+    }
     return sec;
   }
 
