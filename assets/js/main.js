@@ -109,6 +109,7 @@
     var c = state.c;
     if (!c) return;
     // قوائم المهارات لكل لغة على حدة، فتُعاد عندما تتغيّر اللغة
+    setTimeout(alignHeroText, 0);
     var skNow = document.getElementById('skills');
     if (skNow && skNow.parentNode) { skNow.parentNode.replaceChild(buildSkills(c), skNow); }
     document.title = pick(c.hero.name) + ' — ' + pick(c.hero.role);
@@ -455,7 +456,7 @@
     sec.classList.toggle('hero--single', state.slides.length === 1);
     sec.classList.toggle('hero--full', state.slides.length === 1);
     if (state.slides.length) {
-      loadSlide(0); setTimeout(syncHeroMirror, 0);
+      loadSlide(0); setTimeout(syncHeroMirror, 0); setTimeout(alignHeroText, 0);
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         var f = state.slides[0]; if (f) f.classList.remove('no-anim');
       }); });
@@ -469,6 +470,28 @@
     var img = s.querySelector('img');
     if (img && !img.getAttribute('src') && img.dataset.src) img.src = img.dataset.src;
   }
+  // حافة النص في الواجهة تبدأ من حيث ينتهي الاسم في الشريط، مقيسة من الـDOM
+  function alignHeroText() {
+    var hero = document.querySelector('.hero--full');
+    var brand = document.querySelector('.brand-name');
+    if (!hero || !brand) return;
+    if (window.innerWidth <= 720) {
+      hero.style.removeProperty('--hero-pad-start');
+      hero.style.removeProperty('--hero-pad-end');
+      return;
+    }
+    var r = brand.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth;
+    if (document.documentElement.getAttribute('dir') === 'rtl') {
+      hero.style.setProperty('--hero-pad-start', '');
+      hero.style.setProperty('--hero-pad-end', Math.max(0, Math.round(vw - r.left)) + 'px');
+    } else {
+      hero.style.setProperty('--hero-pad-end', '');
+      hero.style.setProperty('--hero-pad-start', Math.max(0, Math.round(r.right)) + 'px');
+    }
+  }
+  window.addEventListener('resize', alignHeroText);
+
   function syncHeroMirror() {
     var hero = document.querySelector('.hero');
     if (!hero) return;
