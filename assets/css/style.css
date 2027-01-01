@@ -699,11 +699,11 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
 
 /* شريط الأرقام تحت الواجهة */
 .numbers{
-  display:flex;flex-wrap:wrap;gap:clamp(18px,3.4vw,64px);
+  display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(24px,4vw,72px);
   max-width:900px;margin-inline:auto;
   padding:clamp(20px,3.2vh,34px) 0 clamp(18px,2.6vh,28px);
 }
-.num-item{display:grid;gap:4px;min-width:0;flex:1 1 0}
+.num-item{display:grid;gap:4px;min-width:0;flex:0 1 auto;text-align:center;justify-items:center}
 .num-val{font-family:var(--kufi);font-weight:700;font-size:clamp(30px,4.2vw,56px);line-height:1;color:var(--stone)}
 .num-lab{font-family:var(--naskh);font-size:14px;line-height:1.5;color:var(--muted);max-width:24ch}
 
@@ -785,7 +785,7 @@ html:not([data-ready]) body{visibility:hidden}
 }
 @media (max-width:720px){
   .numbers{gap:16px 28px}
-  .num-item{flex:1 1 40%}
+  .num-item{flex:0 1 auto}
   .hero-contact{gap:12px 22px}
   .edu-item{flex-direction:column;align-items:flex-start;gap:6px}
   /* زر واتساب: يبقى دائرة صغيرة في الزاوية حتى لا يغطي نص البطاقات */
