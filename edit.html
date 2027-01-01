@@ -444,20 +444,76 @@
       .catch(function () { return hq; });
   }
 
+  /* صورة مشاركة الصفحة الرئيسية = أول صورة في الواجهة */
+  function heroShareImage(c) {
+    var first = (c.hero.images || [])[0];
+    var src = (first && first.src) ? first.src : 'assets/img/og.jpg';
+    return 'https://ammar-salama.github.io/' + String(src).replace(/^\//, '');
+  }
+
+  /* الصفحة العربية الرئيسية: وسوم عربية ثم تفتح الموقع بالعربية */
+  function homePageHtml(c, lang) {
+    var pickL = function (o) { return (o && (o[lang] || o.en || o.ar)) || ''; };
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    var ar = lang === 'ar';
+    var name = pickL(c.hero.name), role = pickL(c.hero.role), line = pickL(c.hero.line);
+    var img = heroShareImage(c);
+    var url = 'https://ammar-salama.github.io/' + (ar ? 'ar/' : '');
+    var target = '/?lang=' + lang;
+    return '<!doctype html>\n<html lang="' + lang + '" dir="' + (ar ? 'rtl' : 'ltr') + '">\n<head>\n<meta charset="utf-8">\n'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<title>' + esc(name) + ' — ' + esc(role) + '</title>\n'
+      + '<meta name="description" content="' + esc(line) + '">\n'
+      + '<link rel="canonical" href="' + url + '">\n'
+      + '<meta property="og:type" content="website">\n'
+      + '<meta property="og:site_name" content="' + esc(name) + '">\n'
+      + '<meta property="og:title" content="' + esc(name) + ' — ' + esc(role) + '">\n'
+      + '<meta property="og:description" content="' + esc(line) + '">\n'
+      + '<meta property="og:image" content="' + esc(img) + '">\n'
+      + '<meta property="og:image:width" content="1600">\n<meta property="og:image:height" content="1000">\n'
+      + '<meta property="og:url" content="' + url + '">\n'
+      + '<meta property="og:locale" content="' + (ar ? 'ar_AR' : 'en_US') + '">\n'
+      + '<meta property="og:locale:alternate" content="' + (ar ? 'en_US' : 'ar_AR') + '">\n'
+      + '<meta name="twitter:card" content="summary_large_image">\n'
+      + '<meta name="twitter:title" content="' + esc(name) + ' — ' + esc(role) + '">\n'
+      + '<meta name="twitter:description" content="' + esc(line) + '">\n'
+      + '<meta name="twitter:image" content="' + esc(img) + '">\n'
+      + '<meta http-equiv="refresh" content="0; url=' + esc(target) + '">\n'
+      + '<script>location.replace(' + JSON.stringify(target) + ');<\/script>\n'
+      + '<style>html,body{margin:0;height:100%;background:#0d0c0a;color:#f2ede4;font-family:system-ui,sans-serif}'
+      + 'main{display:grid;place-items:center;height:100%;text-align:center;gap:12px;padding:24px}'
+      + 'img{max-width:min(92vw,720px);border-radius:12px;display:block}a{color:#c3b39b}</style>\n'
+      + '</head>\n<body>\n<main>\n<img src="' + esc(img) + '" alt="' + esc(name) + '">\n'
+      + '<p><a href="' + esc(target) + '">' + esc(name) + ' — ' + esc(role) + '</a></p>\n</main>\n</body>\n</html>\n';
+  }
+
   /* يُنشئ صفحات كل الأعمال ويحفظها في التزام واحد عبر Git Data API */
   function commitWorkPages() {
     var c = state.data;
     var ids = (c.works.videos || []).map(function (v) { return v.id; });
     var GH = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+    var tree = [];
     return Promise.all(ids.map(function (id) { return workImage(id); })).then(function (imgs) {
       var byId = {}; ids.forEach(function (id, i) { byId[id] = imgs[i]; });
-      var tree = [];
       c.works.videos.forEach(function (v) {
         ['en', 'ar'].forEach(function (lang) {
           var path = 'w/' + v.id + '/' + (lang === 'ar' ? 'ar/' : '') + 'index.html';
           tree.push({ path: path, mode: '100644', type: 'blob', content: workPageHtml(c, v, lang, byId[v.id]) });
         });
       });
+      tree.push({ path: 'ar/index.html', mode: '100644', type: 'blob', content: homePageHtml(c, 'ar') });
+      var heroImg = heroShareImage(c);
+      return fetch(GH + '/contents/index.html?ref=main&t=' + Date.now(), { headers: headers(), cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.content) return null;
+          var html = b64decode(j.content)
+            .replace(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + heroImg + '">')
+            .replace(/<meta name="twitter:image" content="[^"]*">/, '<meta name="twitter:image" content="' + heroImg + '">');
+          tree.push({ path: 'index.html', mode: '100644', type: 'blob', content: html });
+          return null;
+        });
+    }).then(function () {
       return fetch(GH + '/git/ref/heads/main', { headers: headers() })
         .then(function (r) { return r.json(); })
         .then(function (ref) {
