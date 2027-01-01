@@ -106,13 +106,11 @@ html.has-cursor .cursor{display:grid}
   backdrop-filter:blur(14px) saturate(1.1);
   border-block-end-color:var(--line);
 }
-.brand{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:0}
 .brand-mark{
-  width:9px;height:9px;border-radius:50%;
-  background:var(--stone);
-  box-shadow:0 0 0 4px rgba(195,179,155,.14);
+  display:none;
 }
-.brand-name{font-family:var(--kufi);font-size:17px;letter-spacing:.01em}
+.brand-name{font-family:var(--kufi);font-size:13px;letter-spacing:.26em;text-transform:uppercase;font-variant-caps:all-small-caps}
 .site-nav{display:flex;align-items:center;gap:clamp(16px,2.6vw,38px)}
 .site-nav a{
   font-family:var(--thin);font-size:20px;line-height:1;
@@ -153,8 +151,8 @@ html[data-lang="en"] .hero-line{max-width:44ch}
 .hero{
   position:relative;
   min-height:92svh;
-  display:flex;flex-direction:column;justify-content:flex-end;
-  padding:0 var(--pad) clamp(56px,9vh,120px);
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:clamp(96px,17vh,190px) var(--pad) clamp(56px,9vh,120px);
   overflow:hidden;
   isolation:isolate;
 }
@@ -169,6 +167,8 @@ html[data-lang="en"] .hero-line{max-width:44ch}
   z-index:1;
 }
 html[dir="ltr"] .slide{--from:inset(0 100% 0 0)}
+.slide.no-anim{transition:none!important}
+.slide.no-anim .art{transition:none!important;transform:none!important}
 .slide.is-active{
   clip-path:inset(0 0 0 0);
   z-index:2;
@@ -692,14 +692,16 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
   color:var(--stone);
   margin:0 0 clamp(12px,1.6vh,18px);
 }
-.skill-list{display:flex;flex-wrap:wrap;gap:8px}
+.skill-list{position:relative;display:grid;gap:10px;padding-inline-start:0;margin:0;list-style:none}
+.skill-list::before{content:"";position:absolute;inset-block-start:8px;inset-block-end:8px;inset-inline-start:3px;width:1px;background:var(--line)}
+.skill-item::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px var(--bg)}
 .skill-item{
-  display:flex;align-items:center;justify-content:center;
-  min-height:38px;
-  font-family:var(--naskh);font-size:15px;line-height:1.35;
-  color:var(--text);text-align:center;
-  border:1px solid var(--line);border-radius:999px;
-  padding:6px 14px;
+  position:relative;
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--naskh);font-size:15px;line-height:1.5;
+  color:var(--text);text-align:start;
+  border:0;border-radius:0;background:none;
+  padding:0;
 }
 
 /* المؤهلات العلمية */
@@ -839,7 +841,7 @@ html[dir="rtl"] .slide.is-active:not(.no-mirror) .art{transform:scaleX(-1) scale
 html[dir="rtl"] .hero.hero--flip-text .hero-inner{margin-inline-start:0;margin-inline-end:auto;text-align:left}
 html[dir="ltr"] .hero.hero--flip-text .hero-inner{text-align:left}
 /* شهادة التعليم */
-.cert{margin:0 0 clamp(22px,3vh,34px);display:grid;gap:12px;justify-items:start}
+.cert{margin:0 0 clamp(22px,3vh,34px);display:grid;gap:12px;justify-items:center}
 .cert-img{display:block;width:100%;height:auto;background:#14120e}
 .cert-cap{font-family:var(--naskh);font-size:clamp(15px,1.3vw,18px);color:var(--muted);max-width:52ch}
 /* ارتفاع السطر للنص العربي: يمنع قصّ النقاط والتشكيل في الوسوم والأرقام */

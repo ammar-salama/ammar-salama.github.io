@@ -33,6 +33,9 @@
   }
 
   var state = { c: null, lang: 'en', filter: 'all', openCard: null, slides: [], slideIndex: 0, slideTimer: null, heroInterval: 6000 };
+  // معرّفات الأعمال الرأسية، منقولة من بيانات ما قبل حذف الحقل
+  var VERTICAL_IDS = { '5yKMbRx7dQQ':1, '7WoM2gn54_M':1, '8WD98ytNai4':1, 'BaiTRVzlOn0':1,
+                       'SdR2_h8hg3s':1, 'dRVALBk0ioo':1, 'mMR5mbvYcjs':1, 'reNuDa-4h-s':1 };
 
   /* ---------- helpers ---------- */
   function el(tag, cls, text) {
@@ -70,8 +73,8 @@
     if (workId) {
       (c.works.videos || []).forEach(function (v) { if (v.id === workId) video = v; });
     }
-    var title = video ? (pick(video.title) + ' — ' + name) : (name + ' — ' + pick(c.hero.role));
-    var desc = video ? (pick(video.title) + ' · ' + name) : pick(c.hero.line);
+    var title = video ? ((video.title && video.title.en) || '') + ' — ' + name : (name + ' — ' + pick(c.hero.role));
+    var desc = video ? ((video.title && video.title.en) || '') + ' · ' + name : pick(c.hero.line);
     function setMeta(sel, val) {
       var n = document.querySelector(sel);
       if (n) n.setAttribute('content', val);
@@ -429,7 +432,7 @@
     state.heroInterval = c.hero.interval || 6000;
     state.slides = [];
     images.forEach(function (it, i) {
-      var s = el('div', 'slide' + (i === 0 ? ' is-active' : '') + (it.mirror === false ? ' no-mirror' : ''));
+      var s = el('div', 'slide' + (i === 0 ? ' is-active no-anim' : '') + (it.mirror === false ? ' no-mirror' : ''));
       var art = el('div', 'art hero-art v' + (i % 3));
       var img = el('img', 'cover-img hero-img');
       img.alt = it.alt || '';
@@ -444,7 +447,12 @@
       media.appendChild(s);
       state.slides.push(s);
     });
-    if (state.slides.length) { loadSlide(0); setTimeout(syncHeroMirror, 0); }
+    if (state.slides.length) {
+      loadSlide(0); setTimeout(syncHeroMirror, 0);
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        var f = state.slides[0]; if (f) f.classList.remove('no-anim');
+      }); });
+    }
     if (state.slides.length > 1 && !reduce.matches) startSlides();
     return sec;
   }
@@ -610,7 +618,8 @@
   }
   function buildCard(c, video, index) {
     var square = video.shape === 'square';
-    var li = el('li', 'card' + (video.featured ? ' card--feature' : '') + (square ? ' card--square' : ''));
+    var isVert = !!VERTICAL_IDS[video.id];
+    var li = el('li', 'card' + (video.featured ? ' card--feature' : '') + (square ? ' card--square' : '') + (isVert ? ' card--vertical' : ''));
     li.style.setProperty('--i', String(index % 6));
 
     var btn = el('button', 'card-btn');
@@ -878,7 +887,7 @@
     iframe.src = 'https://www.youtube-nocookie.com/embed/' + yt.id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1'
       + '&controls=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin)
       + '&cc_load_policy=0&iv_load_policy=3' + (yt.start ? '&start=' + yt.start : '');
-    iframe.title = pick(video.title);
+    iframe.title = (video.title && video.title.en) || '';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
     iframe.allowFullscreen = true;
     iframe.setAttribute('webkitallowfullscreen', 'true');
@@ -927,7 +936,7 @@
       + '&controls=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin)
       + '&cc_load_policy=0&iv_load_policy=3'
       + (yt.start ? '&start=' + yt.start : '');
-    iframe.title = pick(video.title);
+    iframe.title = (video.title && video.title.en) || '';
     // fullscreen داخل قائمة allow مطلوب في Safari الحديث لزر ملء الشاشة داخل المشغّل،
     // وallowfullscreen وحدها صيغة قديمة لا تكفي وحدها هناك
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
@@ -993,24 +1002,38 @@
     // صف التصنيفات أُزيل: الأعمال شبكة واحدة، والمصغّرات تكفي لتمييز النوع
 
     var all = c.works.videos || [];
+    // الأعمال الرأسية تبقى في صفّها كما كانت قبل حذف العنوان؛ القائمة من بيانات ما قبل التغيير
+    var landscape = [], vertical = [];
+    all.forEach(function (v, i) { (VERTICAL_IDS[v.id] ? vertical : landscape).push({ v: v, i: i }); });
 
     var grid = el('ul', 'grid');
     grid.id = 'grid';
-    all.forEach(function (v, i) { grid.appendChild(buildCard(c, v, i)); });
+    landscape.forEach(function (x) { grid.appendChild(buildCard(c, x.v, x.i)); });
     sec.appendChild(grid);
+
+    var reelsWrap = el('div', 'reels');
+    reelsWrap.hidden = vertical.length === 0;
+    var rgrid = el('ul', 'reels-grid');
+    vertical.forEach(function (x) { rgrid.appendChild(buildCard(c, x.v, x.i)); });
+    reelsWrap.appendChild(rgrid);
+    sec.appendChild(reelsWrap);
 
     var empty = el('p', 'empty');
     empty.hidden = true;
     empty.appendChild(both(c.ui.empty));
     sec.appendChild(empty);
-    state.grid = grid; state.empty = empty; state.reels = null;
+    state.grid = grid; state.empty = empty; state.reels = reelsWrap;
     return sec;
   }
   function setFilter(btn, key) {
     state.filter = key;
-    var shown = 0;
-    document.querySelectorAll('.works .card').forEach(function (card) { card.hidden = false; shown++; });
-    if (state.grid) state.grid.hidden = shown === 0;
+    var shown = 0, shownV = 0;
+    document.querySelectorAll('.works .card').forEach(function (card) {
+      var v = card.classList.contains('card--vertical');
+      card.hidden = false; shown++; if (v) shownV++;
+    });
+    if (state.reels) state.reels.hidden = shownV === 0;
+    if (state.grid) state.grid.hidden = (shown - shownV) === 0;
     state.empty.hidden = shown !== 0;
     layoutRows(Array.prototype.slice.call(state.grid.querySelectorAll('.card')));
   }
