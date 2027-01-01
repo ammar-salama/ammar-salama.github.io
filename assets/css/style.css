@@ -121,7 +121,7 @@ html[dir="rtl"] .brand-name{letter-spacing:0;text-transform:none;font-variant-ca
 }
 /* مؤشر القسم النشط: خط 2px بلون التمييز، ومؤشر خفيف عند المرور */
 .site-nav{position:relative}
-.nav-ind{position:absolute;inset-block-end:-8px;inset-inline-start:0;height:2px;width:0;background:var(--stone);
+.nav-ind{position:absolute;inset-block-end:-8px;left:0;height:2px;width:0;background:var(--stone);
   transition:transform .35s var(--ease),width .35s var(--ease),opacity .25s;opacity:0;pointer-events:none}
 .site-nav a::after{content:"";position:absolute;inset-block-end:-8px;inset-inline:0;height:2px;background:var(--stone);opacity:0;transition:opacity .25s}
 .site-nav a:hover::after,.site-nav a:focus-visible::after{opacity:.35}

@@ -334,9 +334,9 @@
     var ind = nav.querySelector('.nav-ind') || el('span', 'nav-ind');
     if (!ind.parentNode) nav.appendChild(ind);
     var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
-    var mnav = document.getElementById('mobileNav');
-    var mlinks = mnav ? Array.prototype.slice.call(mnav.querySelectorAll('a')) : [];
     function update() {
+      var mnav = document.getElementById('mobileNav');
+      var mlinks = mnav ? Array.prototype.slice.call(mnav.querySelectorAll('a')) : [];
       var best = null, bestTop = -1e9;
       links.forEach(function (a) {
         var id = a.getAttribute('href').slice(1);
@@ -1353,7 +1353,6 @@
       navFrag.appendChild(a);
     });
     nav.replaceChildren(navFrag);
-    initNavSpy();
 
     // قائمة الجوال: نفس الروابط في لوحة تُفتح من زر الترويسة
     var mnav = document.getElementById('mobileNav');
@@ -1368,6 +1367,8 @@
       });
       mnav.replaceChildren(mFrag);
     }
+
+    initNavSpy();
 
     var wa = document.getElementById('waFab');
     if (c.hero.whatsapp) {
