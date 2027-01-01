@@ -538,13 +538,23 @@
     var name = hero.querySelector('.hero-name'), line = hero.querySelector('.hero-line');
     if (!name || !line) return;
     if (state.lang !== 'en' || window.innerWidth < 1024) {
-      line.style.removeProperty('font-size'); line.style.whiteSpace = ''; return;
+      line.style.removeProperty('font-size');
+      line.style.removeProperty('white-space');
+      line.style.removeProperty('max-width');
+      return;
     }
+    line.style.maxWidth = 'none';
     line.style.whiteSpace = 'nowrap';
-    line.style.fontSize = '100px';
-    var target = name.getBoundingClientRect().width;
-    var w = line.getBoundingClientRect().width;
-    if (w > 0 && target > 0) line.style.fontSize = Math.max(10, Math.min(18, 100 * target / w)).toFixed(1) + 'px';
+    var nr = document.createRange(); nr.selectNodeContents(name);
+    var nameW = nr.getBoundingClientRect().width;
+    var lo = 10, hi = 20, best = 10;
+    for (var i = 0; i < 14; i++) {
+      var mid = (lo + hi) / 2;
+      line.style.fontSize = mid + 'px';
+      var lr = document.createRange(); lr.selectNodeContents(line);
+      if (lr.getBoundingClientRect().width <= nameW) { best = mid; lo = mid; } else { hi = mid; }
+    }
+    line.style.fontSize = best.toFixed(1) + 'px';
   }
   window.addEventListener('resize', function () { fitHeroLine(); });
 
