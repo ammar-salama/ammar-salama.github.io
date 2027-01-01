@@ -834,9 +834,9 @@ html.has-overlay,html.has-overlay body{overflow:hidden}
 /* الواجهة: كتلة النص في الوسط، والنص يبدأ من جهة اللغة، والصورة تنعكس في العربية */
 .hero-inner{max-width:min(var(--maxw), 980px);margin-inline:auto;justify-items:stretch}
 /* الانعكاس في العربية للإطارات الخالية من النصوص والشعارات فقط */
-html[dir="rtl"] .slide:not(.no-mirror) .hero-img{transform:scaleX(-1)}
-html[dir="rtl"] .slide:not(.no-mirror) .art{transform:scaleX(-1) scale(1.06)}
-html[dir="rtl"] .slide.is-active:not(.no-mirror) .art{transform:scaleX(-1) scale(1)}
+html[dir="rtl"] .slide:not(.no-mirror) .hero-img{transform:scaleX(-1);transition:none!important}
+/* صورة واحدة: لا زووم ولا حركة، تبقى كما هي */
+.hero--single .slide .art{transform:none!important;transition:none!important}
 /* إطار لا يُعكس: يُزاح النص إلى الجهة الأخرى بدل قلبه */
 html[dir="rtl"] .hero.hero--flip-text .hero-inner{margin-inline-start:0;margin-inline-end:auto;text-align:left}
 html[dir="ltr"] .hero.hero--flip-text .hero-inner{text-align:left}
