@@ -61,6 +61,38 @@
   function digits(s) { return String(s || '').replace(/[^0-9]/g, ''); }
 
   /* ---------- language ---------- */
+  /* وسوم المشاركة تتبع لغة الرابط والعمل المفتوح: العنوان والوصف والرابط الأساسي */
+  function applyMeta(c, workId) {
+    if (!c) return;
+    var lang = state.lang;
+    var name = pick(c.hero.name);
+    var video = null;
+    if (workId) {
+      (c.works.videos || []).forEach(function (v) { if (v.id === workId) video = v; });
+    }
+    var title = video ? (pick(video.title) + ' — ' + name) : (name + ' — ' + pick(c.hero.role));
+    var desc = video ? (pick(video.title) + ' · ' + name) : pick(c.hero.line);
+    function setMeta(sel, val) {
+      var n = document.querySelector(sel);
+      if (n) n.setAttribute('content', val);
+    }
+    var url = new URL(location.href);
+    url.search = '';
+    url.searchParams.set('lang', lang);
+    if (video) url.searchParams.set('work', video.id);
+    url.hash = '';
+    var abs = url.toString();
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', desc);
+    setMeta('meta[property="og:url"]', abs);
+    setMeta('meta[property="og:locale"]', lang === 'ar' ? 'ar_AR' : 'en_US');
+    setMeta('meta[property="og:locale:alternate"]', lang === 'ar' ? 'en_US' : 'ar_AR');
+    var canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.setAttribute('href', abs);
+  }
+
   function applyLang(lang, save) {
     state.lang = lang === 'ar' ? 'ar' : 'en';
     html.setAttribute('data-lang', state.lang);
@@ -76,6 +108,7 @@
     document.title = pick(c.hero.name) + ' — ' + pick(c.hero.role);
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', pick(c.summary.text).slice(0, 180));
+    applyMeta(c, new URLSearchParams(location.search).get('work'));
     var about = document.getElementById('summary');
     if (about) about.setAttribute('aria-label', pick(c.summary.title));
     var nav = document.getElementById('siteNav');
@@ -813,17 +846,62 @@
       toast(said);
     }
   }
-  /* فتح عمل من الرابط عند التحميل */
+  /* فتح عمل من الرابط عند التحميل: مشغّل كبير يغطي الشاشة، لا تمرير إلى بطاقة */
   function openFromUrl() {
     var id = new URLSearchParams(location.search).get('work');
     if (!id) return;
-    var img = null;
-    var imgs = document.querySelectorAll('.works .cover-img[data-yt]');
-    for (var i = 0; i < imgs.length; i++) { if (imgs[i].getAttribute('data-yt') === id) { img = imgs[i]; break; } }
-    var card = img && img.closest ? img.closest('.card') : null;
-    if (!card || !card.__o) return;
-    card.scrollIntoView({ block: 'center' });
-    openPlayer(card.__o.c, card, card.__o.video, card.__o.player, card.__o.close);
+    var c = state.c;
+    var video = null;
+    (c.works.videos || []).forEach(function (v) { if (v.id === id) video = v; });
+    if (!video) return;
+    openWorkOverlay(c, video);
+  }
+
+  function openWorkOverlay(c, video) {
+    var yt = parseYouTube(video.id);
+    if (!yt.id) { toast(pick(c.ui.noVideo)); return; }
+    var old = document.getElementById('workOverlay');
+    if (old) old.parentNode.removeChild(old);
+    var ov = el('div', 'work-overlay');
+    ov.id = 'workOverlay';
+    var frame = el('div', 'wo-frame');
+    var box = el('div', 'wo-player');
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + yt.id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1'
+      + '&controls=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin)
+      + '&cc_load_policy=0&iv_load_policy=3' + (yt.start ? '&start=' + yt.start : '');
+    iframe.title = pick(video.title);
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.setAttribute('webkitallowfullscreen', 'true');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    box.appendChild(iframe);
+    var close = el('button', 'wo-close');
+    close.type = 'button';
+    close.setAttribute('aria-label', pick(c.ui.close) || 'Close');
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    frame.appendChild(box); frame.appendChild(close); ov.appendChild(frame);
+    document.body.appendChild(ov);
+    document.documentElement.classList.add('has-overlay');
+    killCaptions(iframe);
+    [800, 2500, 5000].forEach(function (ms) { setTimeout(function () { killCaptions(iframe); }, ms); });
+    var ccTimer = setInterval(function () { killCaptions(iframe); }, 3000);
+    function shut() {
+      clearInterval(ccTimer);
+      document.removeEventListener('keydown', onKey);
+      document.documentElement.classList.remove('has-overlay');
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+      var u = new URL(location.href);
+      u.searchParams.delete('work');
+      history.replaceState(null, '', u.toString());
+      applyMeta(c, null);
+      var first = document.querySelector('.works .card-btn');
+      if (first) first.focus({ preventScroll: true });
+    }
+    function onKey(e) { if (e.key === 'Escape') shut(); }
+    close.addEventListener('click', shut);
+    document.addEventListener('keydown', onKey);
+    setTimeout(function () { close.focus({ preventScroll: true }); }, 60);
   }
 
   function openPlayer(c, card, video, player, close) {

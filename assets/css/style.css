@@ -816,3 +816,15 @@ html:not([data-ready]) body{visibility:hidden}
 @media (max-width:720px){
   .menu-btn{display:grid}
 }
+
+/* مشغّل العمل من رابط مباشر: يغطي الشاشة بدل التمرير إلى بطاقة */
+.work-overlay{position:fixed;inset:0;z-index:220;background:#0b0a08;display:flex;align-items:center;justify-content:center}
+.wo-frame{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.wo-player{width:100%;height:100%;max-width:100%;background:#000}
+.wo-player iframe{width:100%;height:100%;border:0;display:block}
+.wo-close{position:absolute;inset-block-start:16px;inset-inline-end:16px;width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(242,237,228,.28);background:rgba(13,12,10,.72);color:#f2ede4;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;z-index:2}
+.wo-close svg{width:20px;height:20px}
+.wo-close:hover,.wo-close:focus-visible{background:rgba(242,237,228,.16)}
+html.has-overlay,html.has-overlay body{overflow:hidden}
