@@ -864,6 +864,10 @@
         frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), YT_ORIGIN);
       }
     } catch (e) {}
+    // مسح المسار المختار أولًا: إلغاء تحميل الوحدة وحده لا يزيل سطر ترجمة معروضًا
+    try {
+      frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setOption', args: ['captions', 'track', {}] }), YT_ORIGIN);
+    } catch (e) {}
     ['captions', 'cc'].forEach(function (m) {
       try {
         frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: [m] }), YT_ORIGIN);
