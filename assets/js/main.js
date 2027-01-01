@@ -178,83 +178,114 @@
   }
 
   /* ---------- الأزرار العائمة ---------- */
-  /* الأزرار العائمة: تختفي أثناء التمرير، وتعود بعد توقّفه بنحو ثانية،
-     ولا تعود إن كان مكانها فوق نص. القياس على مستطيلات النص الفعلية لا على صناديق البطاقات. */
-  /* فحص النص الحقيقي تحت الزر: كل عقدة نص ظاهرة، لا صناديق البطاقات */
-  function fabTextHit(r) {
-    if (!document.createTreeWalker || !document.createRange) return false;
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
-      if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-      var pe = n.parentElement;
-      if (!pe || pe.closest('.wa-fab,script,style,noscript,[hidden]')) return NodeFilter.FILTER_REJECT;
-      return NodeFilter.FILTER_ACCEPT;
-    } });
-    var rg = document.createRange(), n;
-    while ((n = walker.nextNode())) {
-      rg.selectNodeContents(n);
-      var rects = rg.getClientRects();
-      for (var i = 0; i < rects.length; i++) {
-        var t = rects[i];
-        if (t.width > 1 && t.height > 1 &&
-            !(t.right < r.left || t.left > r.right || t.bottom < r.top || t.top > r.bottom)) return true;
-      }
-    }
-    return false;
-  }
+  /* الأزرار العائمة: تختفي أثناء التمرير فقط. لا تختفي أبدًا تحت المؤشر أو التركيز،
+     وفي السكون تُنقل إلى فجوة خالية من النص داخل عمودها، أقربها إلى أسفل الشاشة. */
   function initWaFab() {
     var fabs = Array.prototype.slice.call(document.querySelectorAll('.wa-fab'));
     if (!fabs.length) return;
-    var timer = null, ticking = false;
-    function imagesReady() {
-      var imgs = document.querySelectorAll('img'), vh = window.innerHeight;
-      for (var i = 0; i < imgs.length; i++) {
-        var r = imgs[i].getBoundingClientRect();
-        if (r.bottom > -240 && r.top < vh + 240 && !imgs[i].complete) return false;
+    var timer = null, ticking = false, hover = {};
+
+    function textRects() {
+      var out = [];
+      if (!document.createTreeWalker || !document.createRange) return out;
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var pe = n.parentElement;
+        if (!pe || pe.closest('.wa-fab,script,style,noscript,[hidden]')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      } });
+      var rg = document.createRange(), n;
+      while ((n = walker.nextNode())) {
+        rg.selectNodeContents(n);
+        var rs = rg.getClientRects();
+        for (var i = 0; i < rs.length; i++) if (rs[i].width > 1 && rs[i].height > 1) out.push(rs[i]);
       }
-      return true;
+      return out;
     }
-    function settle(block) {
-      ticking = false;
-      fabs.forEach(function (fab) {
-        if (fab.hidden) return;
-        var r = fab.getBoundingClientRect();
-        if (!r.width) return;
-        fab.classList.toggle('is-away', !!block || fabTextHit(r));
+    function hits(r, rects) {
+      for (var i = 0; i < rects.length; i++) {
+        var t = rects[i];
+        if (!(t.right < r.left || t.left > r.right || t.bottom < r.top || t.top > r.bottom)) return true;
+      }
+      return false;
+    }
+    function setLift(px) { fabs.forEach(function (f) { f.style.setProperty('--fab-lift', px + 'px'); }); }
+    function anyHover() { return fabs.some(function (f) { return hover[f.id]; }); }
+
+    function place() {
+      if (anyHover()) return;
+      // القياس بلا انتقال حركي، وإلا قيست المستطيلات وهي في منتصف الانتقال
+      fabs.forEach(function (f) { f.style.transition = 'none'; });
+      setLift(0);
+      fabs.forEach(function (f) { f.classList.remove('is-row'); });
+      void document.body.offsetHeight;
+      var vh = window.innerHeight;
+      var base = fabs.filter(function (f) { return !f.hidden; }).map(function (f) { return f.getBoundingClientRect(); });
+      if (!base.length) { fabs.forEach(function (f) { f.style.transition = ''; }); return; }
+      var left = Math.min.apply(null, base.map(function (r) { return r.left; }));
+      var right = Math.max.apply(null, base.map(function (r) { return r.right; }));
+      var top = Math.min.apply(null, base.map(function (r) { return r.top; }));
+      var bottom = Math.max.apply(null, base.map(function (r) { return r.bottom; }));
+      var stackH = bottom - top, rowH = Math.max.apply(null, base.map(function (r) { return r.height; }));
+      var iv = [];
+      textRects().forEach(function (t) {
+        if (t.right < left - 2 || t.left > right + 2) return;
+        if (t.bottom < 0 || t.top > vh) return;
+        iv.push([Math.max(0, t.top), Math.min(vh, t.bottom)]);
       });
+      iv.sort(function (a, b) { return a[0] - b[0]; });
+      var merged = [];
+      iv.forEach(function (r) {
+        var last = merged[merged.length - 1];
+        if (last && r[0] <= last[1] + 8) last[1] = Math.max(last[1], r[1]);
+        else merged.push([r[0], r[1]]);
+      });
+      var gaps = [], prev = 0;
+      merged.forEach(function (r) { if (r[0] - prev > 4) gaps.push([prev, r[0]]); prev = Math.max(prev, r[1]); });
+      if (vh - prev > 4) gaps.push([prev, vh]);
+      var best = null, row = false, i;
+      for (i = gaps.length - 1; i >= 0 && !best; i--) if (gaps[i][1] - gaps[i][0] >= stackH + 12) best = gaps[i];
+      if (!best) { for (i = gaps.length - 1; i >= 0 && !best; i--) if (gaps[i][1] - gaps[i][0] >= rowH + 8) { best = gaps[i]; row = true; } }
+      // لا توجد فجوة تكفي: خذ أوسع فجوة متاحة حتى يكون التغطية على حافة سطر واحد فقط
+      if (!best && gaps.length) {
+        best = gaps.slice().sort(function (a, b) { return (b[1] - b[0]) - (a[1] - a[0]); })[0];
+        row = (best[1] - best[0]) < stackH;
+      }
+      if (best) {
+        var want = Math.round(bottom - (best[1] - (row ? 4 : 8)));
+        setLift(Math.max(bottom - (vh - 2), want));
+        if (row) fabs.forEach(function (f) { f.classList.add('is-row'); });
+      }
+      void document.body.offsetHeight;
+      fabs.forEach(function (f) { f.style.transition = ''; });
     }
+
     function onScroll() {
-      fabs.forEach(function (fab) { fab.classList.add('is-scrolling'); });
-      if (ticking) { clearTimeout(timer); }
-      else { ticking = true; }
+      fabs.forEach(function (f) { if (!hover[f.id]) f.classList.add('is-scrolling'); });
       clearTimeout(timer);
-      timer = setTimeout(function () { finish(0); }, 900);
+      ticking = true;
+      timer = setTimeout(function () {
+        ticking = false;
+        fabs.forEach(function (f) { f.classList.remove('is-scrolling'); });
+        place();
+        // تمريرة ثانية بعد استقرار الصور البطيئة، لأن موضع النص قد يتغيّر بعد التمريرة الأولى
+        setTimeout(function () { if (!anyHover()) place(); }, 800);
+      }, 900);
     }
-    // لا تُعرض الأزرار قبل أن تستقر الصور البطيئة، كي لا يزحف نص تحتها بعد ظهورها
-    function finish(tries) {
-      var block = !imagesReady() && tries < 3;
-      settle(block);
-      if (block) { timer = setTimeout(function () { finish(tries + 1); }, 400); }
-      else { fabs.forEach(function (fab) { fab.classList.remove('is-scrolling'); }); }
-    }
+    fabs.forEach(function (f) {
+      hover[f.id] = false;
+      function enter() { hover[f.id] = true; f.classList.remove('is-scrolling'); f.classList.remove('is-away'); }
+      function leave() { hover[f.id] = false; }
+      f.addEventListener('pointerenter', enter);
+      f.addEventListener('pointerleave', leave);
+      f.addEventListener('focusin', enter);
+      f.addEventListener('focusout', leave);
+    });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    // الصور البطيئة تغيّر الارتفاع بعد التمرير، فيُعاد الفحص عند كل تحميل صورة
-    document.addEventListener('load', function (e) {
-      if (e.target && e.target.tagName === 'IMG') settle();
-    }, true);
     if ('ResizeObserver' in window) {
-      new ResizeObserver(function () { if (!ticking) settle(); }).observe(document.body);
+      new ResizeObserver(function () { if (!ticking && !anyHover()) place(); }).observe(document.body);
     }
-    // حارس أثناء السكون: الصور البطيئة قد تزحزح النص تحت الزر بعد توقّف التمرير
-    setInterval(function () {
-      if (document.hidden || ticking) return;
-      fabs.forEach(function (fab) {
-        if (fab.hidden || fab.classList.contains('is-away')) return;
-        var r = fab.getBoundingClientRect();
-        if (!r.width) return;
-        if (fabTextHit(r)) fab.classList.add('is-away');
-      });
-    }, 300);
     onScroll();
   }
 
