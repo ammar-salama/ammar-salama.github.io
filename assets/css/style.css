@@ -161,7 +161,8 @@ html[data-lang="en"] .hero-line{max-width:44ch}
 .hero-media{position:absolute;inset:0;z-index:-2}
 /* صورة الواجهة كاملة بنسبتها: عرض الحاوية كاملًا والارتفاع يتبع الصورة، بلا قصّ */
 .hero--full{padding:0;min-height:100svh;display:grid;align-content:center}
-.hero--full .hero-veil{position:absolute;inset:0;z-index:2;
+.hero--full .hero-veil{position:absolute;inset:0;z-index:2;background:none!important}
+.hero--full .hero-veil-x{position:absolute;inset:0;z-index:2;
   background:linear-gradient(180deg,rgba(13,12,10,.74) 0%,rgba(13,12,10,.46) 38%,rgba(13,12,10,.22) 68%,rgba(13,12,10,.78) 100%)}
 .hero--full .hero-media{position:relative;inset:auto;z-index:0}
 .hero--full .slide{position:relative;inset:auto;clip-path:none!important;transition:none!important}
@@ -244,8 +245,9 @@ html[dir="ltr"] .slide{--from:inset(0 100% 0 0)}
 .hero-inner{max-width:var(--maxw);width:100%;margin:0 auto;display:grid;gap:clamp(14px,2.2vh,26px)}
 /* حدّ خارجي وظلّ خفيفان ليُقرأ النص فوق الصورة في اللغتين */
 .hero--full .eyebrow,.hero--full .hero-name,.hero--full .hero-line{
-  -webkit-text-stroke:.5px rgba(0,0,0,.62);
-  text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  color:#0b0b0b;
+  -webkit-text-stroke:.7px rgba(255,255,255,.9);
+  text-shadow:0 0 1.5px rgba(255,255,255,.75)}
 .eyebrow{
   font-family:var(--thin);font-size:clamp(18px,1.6vw,22px);line-height:1;
   color:var(--stone);letter-spacing:.02em;
