@@ -57,7 +57,9 @@
       {
         "src": "assets/img/hero/hero-ammar-photo.jpg",
         "alt": "",
-        "focal": "50% 50%"
+        "focal": "50% 50%",
+        "srcset": "assets/img/hero/hero-ammar-photo-desktop.jpg 2021w, assets/img/hero/hero-ammar-photo-1080.jpg 1080w",
+        "sizes": "100vw"
       }
     ],
     "interval": 2000
