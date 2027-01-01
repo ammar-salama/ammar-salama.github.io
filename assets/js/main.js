@@ -979,6 +979,13 @@
     iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     player.appendChild(iframe);
     [800, 2500, 5000].forEach(function (ms) { setTimeout(function () { killCaptions(player.querySelector('iframe')); }, ms); });
+    // إعادة الفرض كل 3 ثوانٍ أثناء فتح المشغّل، حتى لا تعود الترجمة في أي لحظة
+    if (card.__ccTimer) clearInterval(card.__ccTimer);
+    card.__ccTimer = setInterval(function () {
+      var fr = player.querySelector('iframe');
+      if (!fr) { clearInterval(card.__ccTimer); card.__ccTimer = null; return; }
+      killCaptions(fr);
+    }, 3000);
     card.setAttribute('data-yt', 'playing');   // autoplay=1: يبدأ مشغّلًا
     card.setAttribute('data-muted', '0');
     card.classList.add('is-playing');
@@ -987,6 +994,7 @@
   }
   function closePlayer(card, player) {
     if (!card) return;
+    if (card.__ccTimer) { clearInterval(card.__ccTimer); card.__ccTimer = null; }
     var iframe = player && player.querySelector('iframe');
     if (iframe) {
       // إفراغ المصدر أولًا يوقف الصوت والتشغيل فورًا، ثم يُزال العنصر من الصفحة
