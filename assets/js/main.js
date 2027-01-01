@@ -1408,8 +1408,8 @@
     var copy = el('span');
     var y0 = String((c.meta && c.meta.startYear) || 2014);
     // سنة البداية من البيانات، وسنة النشر من البيانات أيضًا، بينهما شرطة قصيرة
-    copy.appendChild(both({ en: '© ' + y0 + '–' + yl + ' ' + (c.hero.name.en || ''),
-                            ar: '© ' + y0 + '–' + yl + ' ' + (c.hero.name.ar || '') }));
+    // التذييل واحد في اللغتين، بالحرف اللاتيني نفسه، بلا ترجمة
+    copy.appendChild(el('span', null, '© ' + y0 + '–' + yl + ' ' + (c.hero.name.en || '')));
     foot.replaceChildren(copy);
 
     applyLang(state.lang, false);
