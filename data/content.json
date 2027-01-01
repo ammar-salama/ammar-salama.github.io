@@ -54,28 +54,7 @@
       "en": "WhatsApp",
       "ar": "واتساب"
     },
-    "images": [
-      {
-        "src": "assets/img/hero/hero-1.jpg",
-        "alt": "",
-        "focal": "50% 50%"
-      },
-      {
-        "src": "assets/img/hero/hero-2.jpg",
-        "alt": "",
-        "focal": "50% 50%"
-      },
-      {
-        "src": "assets/img/hero/hero-3.jpg",
-        "alt": "",
-        "focal": "50% 50%"
-      },
-      {
-        "src": "assets/img/hero/hero-4.jpg",
-        "alt": "",
-        "focal": "50% 50%"
-      }
-    ],
+    "images": [],
     "interval": 6000
   },
   "summary": {
