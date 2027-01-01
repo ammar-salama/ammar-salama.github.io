@@ -15,6 +15,7 @@
   --stone-deep:#6b6357;
   --line:rgba(242,237,228,.13);
   --line-strong:rgba(242,237,228,.26);
+  --rule:2px solid rgba(242,237,228,.22);
 
   --kufi:'Droid Arabic Kufi','Noto Naskh Arabic',serif;
   --thin:'DG 3asomy','Noto Naskh Arabic',sans-serif;
@@ -104,7 +105,7 @@ html.has-cursor .cursor{display:grid}
   background:rgba(13,12,10,.78);
   -webkit-backdrop-filter:blur(14px) saturate(1.1);
   backdrop-filter:blur(14px) saturate(1.1);
-  border-block-end-color:var(--line);
+  border-block-end-color:rgba(242,237,228,.22);
 }
 .brand{display:flex;align-items:center;gap:0}
 .brand-mark{
@@ -282,14 +283,14 @@ main > section{position:relative;scroll-margin-top:84px}
   display:flex;align-items:center;justify-content:center;
   padding-block:clamp(14px,2.4vh,22px);
   margin-block-start:clamp(26px,4.6vh,52px);
-  border-block-start:1px solid var(--line);
-  border-block-end:1px solid var(--line);
+  border-block-start:var(--rule);
+  border-block-end:var(--rule);
 }
 .sec-foot .sec-title{font-size:clamp(20px,2.2vw,30px)}
 .sec-head{
   display:flex;align-items:baseline;justify-content:space-between;gap:24px;
   padding-block-end:26px;
-  border-block-end:1px solid var(--line);
+  border-block-end:var(--rule);
   margin-block-end:26px;
 }
 h2{
@@ -532,14 +533,11 @@ html.has-expanded{overflow:hidden}
   color:#e7e0d5;
 }
 .lede .lede-p + .lede-p{margin-block-start:clamp(14px,1.8vh,20px)}
-.about .sec-rule{margin-block-start:clamp(26px,4.6vh,52px);border-block-start:1px solid var(--line)}
-.about .lede::before{
-  content:"";display:block;width:64px;height:1px;background:var(--stone);
-  margin-block-end:clamp(20px,3vh,32px);
-}
+.about .sec-rule{margin-block-start:clamp(26px,4.6vh,52px);border-block-start:var(--rule)}
+.about .lede::before{content:none}
 
 /* ---------- تواصل (آخر الصفحة) ---------- */
-.contact{border-block-start:1px solid var(--line)}
+.contact{border-block-start:var(--rule)}
 .sec.contact{padding-block-end:clamp(56px,8vh,96px)}
 .contact-list{display:flex;flex-direction:column;gap:16px;max-width:900px;list-style:none}
 .contact-list li{display:flex}
@@ -567,7 +565,7 @@ html.has-expanded{overflow:hidden}
 .site-foot{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:26px var(--pad) 34px;
-  border-block-start:1px solid var(--line);
+  border-block-start:var(--rule);
   font-family:var(--naskh);font-size:14px;color:var(--muted);
 }
 .site-foot > span{max-width:var(--maxw)}
@@ -639,7 +637,7 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
   background:rgba(13,12,10,.975);
   -webkit-backdrop-filter:blur(16px) saturate(1.1);
   backdrop-filter:blur(16px) saturate(1.1);
-  border-block-end:1px solid var(--line);
+  border-block-end:var(--rule);
   display:flex;flex-direction:column;
 }
 .mobile-menu[hidden]{display:none}
@@ -648,7 +646,7 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
   display:block;
   font-family:var(--naskh);font-size:21px;line-height:1;
   padding:17px 2px;
-  border-block-end:1px solid var(--line);
+  border-block-end:var(--rule);
 }
 .mobile-nav a:first-child{padding-block-start:6px}
 .mobile-lang{margin-block-start:16px;display:flex}
@@ -703,7 +701,7 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
 .num-lab{font-family:var(--naskh);font-size:14px;line-height:1.5;color:var(--muted);max-width:24ch}
 
 /* المهارات والأدوات */
-.skills{border-block-start:1px solid var(--line);padding-block-start:clamp(40px,6vh,72px)}
+.skills{border-block-start:var(--rule);padding-block-start:clamp(40px,6vh,72px)}
 .skills-grid{
   display:grid;grid-template-columns:minmax(0,1fr);
   gap:clamp(22px,3.2vw,52px);
@@ -729,14 +727,14 @@ html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
 
 /* المؤهلات العلمية */
 .education{
-  border-block-start:1px solid var(--line);
+  border-block-start:var(--rule);
   padding-block-end:clamp(24px,4vh,44px);
 }
 .edu-list{max-width:900px;margin:0 auto}
 .edu-item{
   display:flex;align-items:baseline;gap:clamp(16px,3vw,46px);
   padding-block:clamp(14px,2.2vh,22px);
-  border-block-end:1px solid var(--line);
+  border-block-end:var(--rule);
 }
 .edu-year{
   font-family:var(--kufi);font-weight:700;
@@ -804,11 +802,11 @@ html:not([data-ready]) body{visibility:hidden}
 }
 
 /* قسم مخصص يضيفه المحرر */
-.custom{border-block-start:1px solid var(--line)}
+.custom{border-block-start:var(--rule)}
 .custom-body{max-width:900px;margin:0 auto}
 .custom-body .lede + .lede{margin-block-start:clamp(14px,2vh,22px)}
 .custom-list{max-width:900px;margin:0 auto}
-.custom-item{display:grid;gap:3px;padding-block:clamp(12px,2vh,20px);border-block-end:1px solid var(--line)}
+.custom-item{display:grid;gap:3px;padding-block:clamp(12px,2vh,20px);border-block-end:var(--rule)}
 .custom-label{font-family:var(--kufi);font-weight:700;font-size:clamp(17px,2vw,24px);line-height:1.45}
 .custom-note{font-family:var(--naskh);font-size:15px;color:var(--muted);line-height:1.6}
 
