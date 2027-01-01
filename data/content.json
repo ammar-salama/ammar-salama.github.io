@@ -396,10 +396,6 @@
           {
             "en": "Content Writing and Editing",
             "ar": "كتابة المحتوى وتحريره"
-          },
-          {
-            "en": "",
-            "ar": "التدقيق اللغوي والتنقيح الإملائي"
           }
         ]
       },
@@ -427,36 +423,36 @@
             "ar": "Avid Media Composer"
           },
           {
-            "en": "Affinity Photo",
-            "ar": "Affinity Photo"
+            "en": "vMix",
+            "ar": "vMix"
           },
           {
-            "en": "Adobe Lightroom",
-            "ar": "Adobe Lightroom"
+            "en": "Adobe Audition",
+            "ar": "Adobe Audition"
           },
           {
             "en": "OBS Studio",
             "ar": "OBS Studio"
           },
           {
-            "en": "vMix",
-            "ar": "vMix"
+            "en": "Celtx",
+            "ar": "Celtx"
           },
           {
-            "en": "Microsoft Office Suite",
-            "ar": "Microsoft Office Suite"
+            "en": "Adobe Lightroom",
+            "ar": "Adobe Lightroom"
+          },
+          {
+            "en": "Affinity Photo",
+            "ar": "Affinity Photo"
           },
           {
             "en": "Camtasia",
             "ar": "Camtasia"
           },
           {
-            "en": "Celtx",
-            "ar": "Celtx"
-          },
-          {
-            "en": "Adobe Audition",
-            "ar": "Adobe Audition"
+            "en": "Microsoft Office Suite",
+            "ar": "Microsoft Office Suite"
           }
         ]
       },
