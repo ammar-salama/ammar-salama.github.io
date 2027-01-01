@@ -482,13 +482,12 @@
     }
     var r = brand.getBoundingClientRect();
     var vw = document.documentElement.clientWidth;
-    if (document.documentElement.getAttribute('dir') === 'rtl') {
-      hero.style.setProperty('--hero-pad-start', '');
-      hero.style.setProperty('--hero-pad-end', Math.max(0, Math.round(vw - r.left)) + 'px');
-    } else {
-      hero.style.setProperty('--hero-pad-end', '');
-      hero.style.setProperty('--hero-pad-start', Math.max(0, Math.round(r.right)) + 'px');
-    }
+    // padding-inline-start هو الحافة التي يبدأ منها النص: يسارًا في LTR ويمينًا في RTL
+    var start = (document.documentElement.getAttribute('dir') === 'rtl')
+      ? Math.max(0, Math.round(vw - r.left))
+      : Math.max(0, Math.round(r.right));
+    hero.style.setProperty('--hero-pad-start', start + 'px');
+    hero.style.removeProperty('--hero-pad-end');
   }
   window.addEventListener('resize', alignHeroText);
 
