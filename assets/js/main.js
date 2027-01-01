@@ -894,7 +894,14 @@
         if (frames[i].contentWindow === e.source) { card = frames[i].closest('.card'); frame = frames[i]; break; }
       }
       if (!card) return;
-      if (d.event === 'onReady') { ytCmd(frame, 'playVideo'); return; }
+      if (d.event === 'onReady') {
+        killCaptions(frame);
+        setTimeout(function () {
+          card.classList.remove('is-arming');
+          ytCmd(frame, 'playVideo');
+        }, 150);
+        return;
+      }
       var st = null;
       if (d.event === 'onStateChange') st = d.info;
       if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') st = d.info.playerState;
@@ -979,6 +986,13 @@
     iframe.allowFullscreen = true;
     iframe.setAttribute('webkitallowfullscreen', 'true');
     iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    // البوستر يغطي المشغّل حتى يجهز ويُطفأ مسار الترجمة، فلا يرى المشاهد ترجمة لحظة
+    var coverImg = card.querySelector('.cover-img');
+    if (coverImg && coverImg.currentSrc) {
+      card.style.setProperty('--poster', 'url("' + coverImg.currentSrc + '")');
+      card.style.setProperty('--poster-pos', coverImg.style.objectPosition || '50% 50%');
+    }
+    card.classList.add('is-arming');
     player.appendChild(iframe);
     [800, 2500, 5000].forEach(function (ms) { setTimeout(function () { killCaptions(player.querySelector('iframe')); }, ms); });
     // إعادة الفرض كل 3 ثوانٍ أثناء فتح المشغّل، حتى لا تعود الترجمة في أي لحظة
@@ -988,6 +1002,7 @@
       if (!fr) { clearInterval(card.__ccTimer); card.__ccTimer = null; return; }
       killCaptions(fr);
     }, 3000);
+    setTimeout(function () { card.classList.remove('is-arming'); }, 4000);
     card.setAttribute('data-yt', 'playing');   // autoplay=1: يبدأ مشغّلًا
     card.setAttribute('data-muted', '0');
     card.classList.add('is-playing');
@@ -997,6 +1012,7 @@
   function closePlayer(card, player) {
     if (!card) return;
     if (card.__ccTimer) { clearInterval(card.__ccTimer); card.__ccTimer = null; }
+    card.classList.remove('is-arming');
     var iframe = player && player.querySelector('iframe');
     if (iframe) {
       // إفراغ المصدر أولًا يوقف الصوت والتشغيل فورًا، ثم يُزال العنصر من الصفحة
