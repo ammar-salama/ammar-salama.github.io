@@ -89,6 +89,15 @@
   .thumb{width:96px;height:54px;flex:none;border-radius:8px;overflow:hidden;background:#1b1815}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .row.is-reel .thumb{width:54px;height:96px}
+  .row .meta{display:flex;flex-direction:column;gap:6px;flex:none}
+  .row .meta select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.18);background:#141210;color:inherit;min-width:130px}
+  .name.is-empty-name{opacity:.62;font-style:italic}
+  label.chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;cursor:pointer}
+  label.chk input{width:auto}
+  select{font:inherit;font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);
+    background:#141210;color:inherit;width:100%;max-width:420px}
+  .grid select{width:100%}
   .num{flex:none;width:2.2em;font-family:var(--kufi);font-weight:700;font-size:15px;color:var(--stone);
     text-align:center;direction:ltr}
   .names{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -262,6 +271,15 @@
     fHeroAdd: { en: 'Add image', ar: 'إضافة صورة' },
     fHeroAlt: { en: 'Alt text (screen reader)', ar: 'النص البديل (لقارئ الشاشة)' },
     fHeroInt: { en: 'Slide interval (seconds)', ar: 'مدة الشريحة (ثانية)' },
+    fCat:     { en: 'Filter category', ar: 'تصنيف العمل' },
+    fFormat:  { en: 'Shape', ar: 'الشكل' },
+    fmtWide:  { en: 'Wide', ar: 'عريض' },
+    fmtTall:  { en: 'Reel', ar: 'ريل' },
+    fDefLang: { en: 'Default language for a new visitor', ar: 'اللغة الافتراضية للزائر الجديد' },
+    fSections:{ en: 'Sections shown on the site', ar: 'الأقسام الظاهرة في الموقع' },
+    fNoArTitle:{ en: 'No Arabic title — click to add', ar: 'بلا عنوان عربي — اضغط للإضافة' },
+    reloadQ:  { en: 'Reload and lose the unsaved changes?', ar: 'أعيد التحميل وأفقد التغييرات غير المحفوظة؟' },
+    fMenu:    { en: 'Menu button (screen reader)', ar: 'زر القائمة (قارئ الشاشة)' },
     fHeroMax: { en: 'The hero shows four slides at most, in this order.', ar: 'تعرض الواجهة أربع شرائح كحد أقصى، بهذا الترتيب.' },
     fUpTitle:{ en: 'Upload a new image from your device', ar: 'رفع صورة جديدة من جهازك' },
     fUpHint: { en: 'JPG, PNG or WebP, up to 3 MB. The file is written to assets/img/hero/ and committed straight away; the slide is added to the content when you press Save.', ar: 'JPG أو PNG أو WebP، حتى 3 ميغابايت. يُكتب الملف في assets/img/hero/ ويُحفظ مباشرة، وتُضاف الشريحة إلى المحتوى عند الضغط على حفظ.' },
@@ -371,6 +389,8 @@
         state.busy = false;
         var msg = String((err && err.message) || err);
         $('saveBtn').disabled = true;
+        // حتى لو فشل التحميل (شبكة أو مفتاح) يبقى «أعد التحميل» متاحًا للمحاولة مرة أخرى
+        $('reloadBtn').disabled = false;
         setStatus(msg === 'auth' ? t('badTok') : t('loadErr') + msg, 'err');
         if (msg === 'auth') showGate();
       });
@@ -396,6 +416,7 @@
           return;
         }
         if (res.status === 409 || res.status === 422) { setStatus(t('conflict'), 'err'); return; }
+        if (res.status === 401 || res.status === 403) { setStatus(t('badTok'), 'err'); showGate(); return; }
         setStatus(t('saveErr') + ((res.j && res.j.message) || ('HTTP ' + res.status)), 'err');
         $('saveBtn').disabled = false;
       })
@@ -434,6 +455,23 @@
   }
 
   // زوج: إنجليزي وعربي جنبًا إلى جنب
+  function selectField(path, labelKey, opts) {
+    var wrap = el('div', 'field');
+    wrap.appendChild(el('label', null, t(labelKey)));
+    var sel = el('select');
+    var cur = getIn(path);
+    opts.forEach(function (o) {
+      var op = el('option'); op.value = o.v; op.textContent = o.t;
+      if (String(cur) === String(o.v)) op.selected = true;
+      sel.appendChild(op);
+    });
+    sel.addEventListener('change', function () { setIn(path, sel.value); markDirty(true); });
+    wrap.appendChild(sel);
+    return wrap;
+  }
+  // عنوان القسم بلغة اللوحة الحالية
+  function t2(obj) { return state.lang === 'ar' ? (obj.ar || obj.en || '') : (obj.en || obj.ar || ''); }
+
   function pairField(path, labelKey) {
     var obj = getIn(path) || {};
     var wrap = el('div', 'field pair');
@@ -794,9 +832,10 @@
 
     /* Interface labels */
     var ui = section('ui', 'secUI');
-    var map = [['watch', 'fWatch'], ['close', 'fClose'], ['empty', 'fEmpty'], ['noVideo', 'fNoVideo'],
-      ['skip', 'fSkip'], ['nav', 'fNav'], ['filterGroup', 'fFilter'], ['toWorks', 'fToWorks'],
-      ['langSwitch', 'fLangSwitch'], ['whatsapp', 'fWaBtn']];
+    // حُذف close و filterGroup: لا شيء في الموقع يقرأهما. وأُضيف menu لأنه يُقرأ فعلًا بلا حقل
+    var map = [['watch', 'fWatch'], ['empty', 'fEmpty'], ['noVideo', 'fNoVideo'],
+      ['skip', 'fSkip'], ['nav', 'fNav'], ['toWorks', 'fToWorks'],
+      ['langSwitch', 'fLangSwitch'], ['whatsapp', 'fWaBtn'], ['menu', 'fMenu']];
     map.forEach(function (m) {
       if (c.ui && c.ui[m[0]]) ui.body.appendChild(pairField(['ui', m[0]], m[1]));
     });
@@ -804,9 +843,23 @@
 
     /* General */
     var gen = section('general', 'secGen');
-    gen.body.appendChild(pairField(['meta', 'siteName'], 'fSiteName'));
+    // meta.siteName حُذف: اسم الترويسة يأتي من hero.name ولا شيء يقرأ siteName
     gen.body.appendChild(textField(['meta', 'since'], 'fYearFrom', { ltr: true }));
     gen.body.appendChild(textField(['meta', 'year'], 'fYear2', { ltr: true }));
+    gen.body.appendChild(selectField(['meta', 'defaultLang'], 'fDefLang',
+      [{ v: 'en', t: 'English' }, { v: 'ar', t: 'العربية' }]));
+    var secWrap = el('div', 'field');
+    secWrap.appendChild(el('label', null, t('fSections')));
+    (c.sections || []).forEach(function (s, i) {
+      var line = el('label', 'chk');
+      var cb = el('input'); cb.type = 'checkbox'; cb.checked = s.on !== false;
+      cb.addEventListener('change', function () { setIn(['sections', i, 'on'], cb.checked); markDirty(true); });
+      line.appendChild(cb);
+      var ttl = (c[s.key] && c[s.key].title) ? t2(c[s.key].title) : s.key;
+      line.appendChild(document.createTextNode(' ' + ttl));
+      secWrap.appendChild(line);
+    });
+    gen.body.appendChild(secWrap);
     host.appendChild(gen.root);
 
     bindDrag();
@@ -832,6 +885,24 @@
 
       var names = el('div', 'names');
       names.appendChild(nameButton(v, 'en'));
+      names.appendChild(nameButton(v, 'ar'));
+
+      var metaCol = el('div', 'meta');
+      var cat = el('select');
+      (state.data.works.categories || []).forEach(function (ct) {
+        var op = el('option'); op.value = ct.key; op.textContent = t2(ct);
+        if ((v.category || '') === ct.key) op.selected = true;
+        cat.appendChild(op);
+      });
+      cat.addEventListener('change', function () { v.category = cat.value; markDirty(true); });
+      var fmt = el('select');
+      [['', t('fmtWide')], ['vertical', t('fmtTall')]].forEach(function (o) {
+        var op = el('option'); op.value = o[0]; op.textContent = o[1];
+        if ((v.format === 'vertical' ? 'vertical' : '') === o[0]) op.selected = true;
+        fmt.appendChild(op);
+      });
+      fmt.addEventListener('change', function () { if (fmt.value) v.format = fmt.value; else delete v.format; markDirty(true); renderWorks(); });
+      metaCol.appendChild(cat); metaCol.appendChild(fmt);
 
       var acts = el('div', 'acts');
       acts.appendChild(iconBtn('up', '↑', t('up'), i === 0, function () { move(i, -1); }));
@@ -842,7 +913,7 @@
       grip.setAttribute('aria-label', t('drag')); grip.setAttribute('title', t('drag'));
       acts.appendChild(grip);
 
-      li.appendChild(thumb); li.appendChild(num); li.appendChild(names); li.appendChild(acts);
+      li.appendChild(thumb); li.appendChild(num); li.appendChild(names); li.appendChild(metaCol); li.appendChild(acts);
       list.appendChild(li);
     });
     bindDrag();
@@ -852,17 +923,20 @@
   function nameButton(v, lang) {
     var b = el('button', 'name ' + lang);
     b.type = 'button';
-    b.textContent = (v.title && v.title.en) || v.id;
+    var val = v.title && v.title[lang];
+    b.textContent = val || (lang === 'ar' ? t('fNoArTitle') : v.id);
+    if (!val) b.classList.add('is-empty-name');
     b.addEventListener('click', function () { editName(b, v, lang); });
     return b;
   }
 
   function editName(btn, v, lang) {
     if (btn.querySelector('input')) return;
-    var current = (v.title && v.title.en) || '';
+    lang = lang || 'en';
+    var current = (v.title && v.title[lang]) || '';
     var input = el('input');
     input.type = 'text'; input.value = current;
-    input.setAttribute('dir', 'ltr');
+    input.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     btn.textContent = ''; btn.appendChild(input);
     input.focus(); input.select();
     var done = false;
@@ -872,10 +946,12 @@
       var val = input.value.trim();
       if (keep && val !== current) {
         v.title = v.title || {};
-        v.title.en = val;
+        v.title[lang] = val;
         markDirty(true);
       }
-      btn.textContent = (v.title && v.title.en) || v.id;
+      var now = v.title && v.title[lang];
+      btn.textContent = now || (lang === 'ar' ? t('fNoArTitle') : v.id);
+      btn.classList.toggle('is-empty-name', !now);
     }
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); commit(true); }
@@ -976,7 +1052,13 @@
     i3.setAttribute('dir', 'rtl');
     f3.appendChild(l3); f3.appendChild(i3);
 
-    grid.appendChild(f1); grid.appendChild(f2); grid.appendChild(f3);
+    var f4 = el('div');
+    var l4 = el('label', null, t('fCat')); var s4 = el('select'); s4.id = 'newCat';
+    (state.data.works.categories || []).forEach(function (ct) {
+      var op = el('option'); op.value = ct.key; op.textContent = t2(ct); s4.appendChild(op);
+    });
+    f4.appendChild(l4); f4.appendChild(s4);
+    grid.appendChild(f1); grid.appendChild(f2); grid.appendChild(f3); grid.appendChild(f4);
     box.appendChild(grid);
     var row = el('div');
     row.style.marginBlockStart = '14px';
@@ -1008,7 +1090,8 @@
     if (!id) { $('addHint').textContent = t('addBad'); return; }
     if (!en) { $('addHint').textContent = t('addNoEn'); return; }
     if (videos().some(function (v) { return v.id === id; })) { $('addHint').textContent = t('addDup'); return; }
-    var item = { id: id, title: { en: en, ar: ar || en }, category: 'event' };
+    var catSel = $('newCat');
+    var item = { id: id, title: { en: en, ar: ar || en }, category: (catSel && catSel.value) || 'event' };
     if (/shorts\//.test(raw)) item.format = 'vertical';
     videos().push(item);
     $('newUrl').value = ''; $('newEn').value = ''; $('newAr').value = '';
@@ -1058,7 +1141,11 @@
     setStatus(''); showGate();
   });
   $('saveBtn').addEventListener('click', save);
-  $('reloadBtn').addEventListener('click', function () { if (state.token) load(); });
+  $('reloadBtn').addEventListener('click', function () {
+    if (!state.token) return;
+    if (state.dirty && !window.confirm(t('reloadQ'))) return;
+    load();
+  });
 
   window.addEventListener('beforeunload', function (e) {
     if (state.dirty) { e.preventDefault(); e.returnValue = ''; }
