@@ -856,11 +856,25 @@
      وإلغاء تحميل وحدة الترجمة في المشغّل يوقفها فعليًا (مُختبَر في متصفح حقيقي). */
   function killCaptions(frame) {
     if (!frame || !frame.contentWindow) return;
+    try {
+      if (!frame.__listen) {
+        frame.__listen = true;
+        frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), YT_ORIGIN);
+      }
+    } catch (e) {}
     ['captions', 'cc'].forEach(function (m) {
       try {
         frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: [m] }), YT_ORIGIN);
       } catch (e) {}
     });
+  }
+  /* لا نرسلها مع كل رسالة من المشغّل، بل مرة كل ثانيتين لكل إطار */
+  function killCaptionsSoon(frame) {
+    if (!frame) return;
+    var now = Date.now();
+    if (frame.__killAt && now - frame.__killAt < 2000) return;
+    frame.__killAt = now;
+    killCaptions(frame);
   }
   function ytCmd(frame, func, args) {
     if (!frame || !frame.contentWindow) return;
@@ -886,6 +900,8 @@
         var pb = card.querySelector('.pb-play');
         setPlayIcon(pb, st === 1);
         card.setAttribute('data-yt', st === 1 ? 'playing' : 'paused');
+        // أي تغيّر حالة (تشغيل، إيقاف، إعادة، تقديم) يعيد فرض إخفاء الترجمة
+        killCaptionsSoon(frame);
       }
     });
   }
