@@ -28,7 +28,7 @@
     fontsLoaded = true;
     var l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = 'assets/css/arabic-fonts.css';
+    l.href = 'assets/css/arabic-fonts.css?v=2';
     document.head.appendChild(l);
   }
 
