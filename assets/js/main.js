@@ -109,7 +109,7 @@
     var c = state.c;
     if (!c) return;
     // قوائم المهارات لكل لغة على حدة، فتُعاد عندما تتغيّر اللغة
-    setTimeout(alignHeroText, 0); setTimeout(fitHeroLine, 0);
+    setTimeout(alignHeroText, 0); setTimeout(fitHeroLine, 0); setTimeout(alignHeroEyes, 0);
     var skNow = document.getElementById('skills');
     if (skNow && skNow.parentNode) { skNow.parentNode.replaceChild(buildSkills(c), skNow); }
     document.title = pick(c.hero.name) + ' — ' + pick(c.hero.role);
@@ -496,7 +496,7 @@
     sec.classList.toggle('hero--single', state.slides.length === 1);
     sec.classList.toggle('hero--full', state.slides.length === 1);
     if (state.slides.length) {
-      loadSlide(0); setTimeout(syncHeroMirror, 0); setTimeout(alignHeroText, 0); setTimeout(fitHeroLine, 0);
+      loadSlide(0); setTimeout(syncHeroMirror, 0); setTimeout(alignHeroText, 0); setTimeout(fitHeroLine, 0); setTimeout(alignHeroEyes, 0);
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         var f = state.slides[0]; if (f) f.classList.remove('no-anim');
       }); });
@@ -547,16 +547,49 @@
     line.style.whiteSpace = 'nowrap';
     var nr = document.createRange(); nr.selectNodeContents(name);
     var nameW = nr.getBoundingClientRect().width;
-    var lo = 10, hi = 20, best = 10;
-    for (var i = 0; i < 14; i++) {
+    var lo = 10, hi = 30, best = 10;
+    for (var i = 0; i < 24; i++) {
       var mid = (lo + hi) / 2;
       line.style.fontSize = mid + 'px';
       var lr = document.createRange(); lr.selectNodeContents(line);
       if (lr.getBoundingClientRect().width <= nameW) { best = mid; lo = mid; } else { hi = mid; }
     }
-    line.style.fontSize = best.toFixed(1) + 'px';
+    line.style.fontSize = best.toFixed(2) + 'px';
   }
   window.addEventListener('resize', function () { fitHeroLine(); });
+
+  // الإنجليزية على سطح المكتب: منتصف حبر الاسم على مستوى عيني الصورة (40% من ارتفاع الصورة)
+  var EYE_RATIO = 0.40;
+  function alignHeroEyes() {
+    var hero = document.querySelector('.hero--full');
+    if (!hero) return;
+    var inner = hero.querySelector('.hero-inner'), name = hero.querySelector('.hero-name'), img = hero.querySelector('.hero-img');
+    if (!inner || !name || !img) return;
+    if (state.lang !== 'en' || window.innerWidth < 721) { inner.style.removeProperty('transform'); return; }
+    var span = name.querySelector('.en') || name;
+    inner.style.transform = 'none';
+    var ir = img.getBoundingClientRect();
+    var eyeY = ir.top + ir.height * EYE_RATIO;
+    var cs = getComputedStyle(span);
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var m = c.measureText(span.textContent.replace(/\s+/g, ' ').trim());
+    var probe = document.createElement('span');
+    probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    span.appendChild(probe);
+    var baseline = probe.getBoundingClientRect().bottom;
+    probe.remove();
+    // اطرح أي إزاحة من حركة الكشف على الاسم نفسه حتى تُقاس الهندسة الحقيقية
+    var ty = 0, mt = getComputedStyle(name).transform;
+    if (mt && mt !== 'none') { var pm = mt.match(/matrix\(([^)]+)\)/); if (pm) { var vv = pm[1].split(','); ty = parseFloat(vv[5]) || 0; } }
+    var center = baseline - ty - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    var dx = -Math.round(window.innerWidth * 0.05);
+    inner.style.transform = 'translate(' + dx + 'px,' + (eyeY - center).toFixed(2) + 'px)';
+  }
+  window.addEventListener('resize', function () { alignHeroEyes(); });
+  window.addEventListener('load', function () { alignHeroEyes(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { alignHeroEyes(); });
+  [150, 450, 1000, 1800].forEach(function (ms) { setTimeout(alignHeroEyes, ms); });
 
   function syncHeroMirror() {
     var hero = document.querySelector('.hero');
