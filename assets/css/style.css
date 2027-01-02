@@ -5,6 +5,13 @@
 
 /* الخطوط العربية في assets/css/arabic-fonts.css، تُحمَّل للعربية وحدها */
 
+/* الخط الإنجليزي Inter — مستضاف محليًا، رخصة OFL في assets/fonts/INTER-LICENSE.txt */
+@font-face{
+  font-family:'Inter';
+  src:url('../fonts/inter-var.woff2') format('woff2');
+  font-weight:100 900;font-style:normal;font-display:swap;
+}
+
 :root{
   --bg:#0d0c0a;
   --bg-2:#14120e;
@@ -979,10 +986,12 @@ html[data-lang="ar"] .hero-line{font-family:var(--thin);font-size:clamp(18px,1.6
 /* ===== هيرو الإنجليزية على سطح المكتب: الكتلة على مستوى العينين، والجملة بعرض الاسم ===== */
 @media (min-width:721px){
   html[data-lang="en"] .hero--full .hero-inner{transform:translate(-5vw,-3.722vw)}
+  /* Inter أعرض من الخط السابق: تصغير الاسم ليبقى عرضه كما هو */
+  html[data-lang="en"] .hero--full .hero-name{font-size:clamp(41.8px,8.11vw,101.7px)}
   html[data-lang="en"] .hero--full .hero-line{
     font-size:clamp(10.44px,2.027vw,25.42px);
     max-width:none;white-space:nowrap}
-  html[data-lang="en"] .hero--full .hero-line{margin-block-start:-31px}
+  html[data-lang="en"] .hero--full .hero-line{margin-block-start:-0.45em}
 }
 /* سطر الدور والجملة: حدّ أبيض بظلال بلا blur مثل الاسم، في اللغتين والمقاسين */
 .hero--full .eyebrow,.hero--full .hero-line{
@@ -993,3 +1002,11 @@ html[data-lang="ar"] .hero-line{font-family:var(--thin);font-size:clamp(18px,1.6
     .495px .495px 0 rgba(255,255,255,.9),-.495px .495px 0 rgba(255,255,255,.9),
     .495px -.495px 0 rgba(255,255,255,.9),-.495px -.495px 0 rgba(255,255,255,.9),
     0 3px 5px rgba(0,0,0,.55)}
+
+/* الإنجليزية: Inter في كل نص، ولا Times ولا Georgia */
+html[data-lang="en"]{
+  --kufi:'Inter',sans-serif;
+  --thin:'Inter',sans-serif;
+  --naskh:'Inter',sans-serif;
+}
+html[data-lang="en"] .site-foot span{font-family:'Inter',sans-serif}

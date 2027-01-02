@@ -537,7 +537,7 @@
     if (!hero) return;
     var name = hero.querySelector('.hero-name'), line = hero.querySelector('.hero-line');
     if (!name || !line) return;
-    if (state.lang !== 'en' || window.innerWidth < 1024) {
+    if (state.lang !== 'en' || window.innerWidth < 721) {
       line.style.removeProperty('font-size');
       line.style.removeProperty('white-space');
       line.style.removeProperty('max-width');
