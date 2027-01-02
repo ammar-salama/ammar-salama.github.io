@@ -1017,3 +1017,13 @@ html[data-lang="en"] .site-foot span{font-family:'Inter',sans-serif}
 .hero--full .eyebrow,.hero--full .hero-line{font-weight:700}
 /* ٣: وسم التعداد العربي على سطرين أيضًا */
 html[data-lang="ar"] .num-lab{max-width:74px}
+
+/* ---------- جولة: إزاحة سطر الدور، سمك الفاصل الأخير، موضع التمرير ---------- */
+/* ١: سطر الدور في الهيرو الإنجليزي يُزاح يمينًا بمقدار 2ch من حجم خطه */
+html[data-lang="en"] .hero--full .eyebrow{padding-inline-start:2ch}
+/* ٢: الفاصل الأخير قبل التذييل أعرض من بقية الفواصل ليتميّز عنها */
+.site-foot{border-block-start:3px solid rgba(242,237,228,.26)}
+/* ٣: كل قسم يقف تحت الشريط الثابت بمسافة ثابتة عند الضغط على رابطه */
+main > section[id]{scroll-margin-block-start:var(--head-offset,104px)}
+/* القسم الأخير: ارتفاع يكفي ليصل عنوانه تحت الشريط، مع احتساب التذييل */
+.sec.contact{min-height:max(0px,calc(100svh - var(--head-offset,104px) - var(--foot-h,90px) + 12px))}

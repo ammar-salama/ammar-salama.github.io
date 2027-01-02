@@ -568,6 +568,27 @@
     }
   }
   window.addEventListener('resize', function () { fitHeroLine(); });
+  /* موضع التمرير: ارتفاع الشريط الثابت (في حالته الملتصقة) + هامش، وارتفاع التذييل */
+  function syncScrollOffset() {
+    var head = document.getElementById('siteHead'), foot = document.getElementById('foot');
+    if (!head) return;
+    var root = document.documentElement;
+    var stuck = head.classList.contains('is-stuck');
+    // القياس في الحالة الملتصقة مع تعطيل الانتقال حتى لا تُقرأ قيمة الحالة السابقة
+    if (!stuck) { head.style.transition = 'none'; head.classList.add('is-stuck'); }
+    var hh = head.getBoundingClientRect().height;
+    if (!stuck) { head.classList.remove('is-stuck'); head.style.transition = ''; }
+    if (!(hh > 0)) hh = 90;
+    root.style.setProperty('--head-offset', Math.round(hh + 20) + 'px');
+    if (foot) {
+      var fh = foot.getBoundingClientRect().height;
+      if (fh > 0) root.style.setProperty('--foot-h', Math.round(fh) + 'px');
+    }
+  }
+  window.addEventListener('resize', function () { syncScrollOffset(); });
+  window.addEventListener('load', function () { syncScrollOffset(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { syncScrollOffset(); });
+  [0, 150, 450, 1000].forEach(function (ms) { setTimeout(syncScrollOffset, ms); });
   window.addEventListener('load', function () { fitHeroLine(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitHeroLine(); });
   [150, 450, 1000, 1800].forEach(function (ms) { setTimeout(fitHeroLine, ms); });
@@ -1447,6 +1468,7 @@
     }
 
     initNavSpy();
+    setTimeout(syncScrollOffset, 0);
 
     var wa = document.getElementById('waFab');
     if (c.hero.whatsapp) {
