@@ -166,7 +166,9 @@
         var r = item.getBoundingClientRect();
         var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
         var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-        item.style.transform = 'translate(' + (dx * 16).toFixed(2) + 'px,' + (dy * 16).toFixed(2) + 'px)';
+        // شريط القوائم يجذب 10px، وبقية العناصر تبقى على 16px
+        var amp = (item.closest && item.closest('.site-nav')) ? 10 : 16;
+        item.style.transform = 'translate(' + (dx * amp).toFixed(2) + 'px,' + (dy * amp).toFixed(2) + 'px)';
       });
       item.addEventListener('pointerleave', function () { item.style.transform = ''; });
     });
@@ -561,6 +563,39 @@
     }
   }
   window.addEventListener('resize', function () { fitHeroLine(); });
+
+  // سطر الدور: مركزه على مركز حبر الاسم نفسه (الإنجليزية على سطح المكتب)
+  // الحبر يُقاس من مستطيلات الحروف المرسومة نفسها، لا من صندوق العنصر
+  function inkBox(el) {
+    var tn = el.firstChild;
+    while (tn && tn.nodeType !== 3) tn = tn.nextSibling;
+    if (!tn) return null;
+    var t = tn.textContent, minx = 1e9, maxx = -1, r = document.createRange();
+    for (var i = 0; i < t.length; i++) {
+      if (/\s/.test(t.charAt(i))) continue;
+      r.setStart(tn, i); r.setEnd(tn, i + 1);
+      var rr = r.getBoundingClientRect();
+      if (rr.width > 0) { if (rr.left < minx) minx = rr.left; if (rr.right > maxx) maxx = rr.right; }
+    }
+    if (maxx < minx) return null;
+    return { left: minx, right: maxx, center: (minx + maxx) / 2 };
+  }
+  function centerRoleLine() {
+    var hero = document.querySelector('.hero--full');
+    if (!hero) return;
+    var eb = hero.querySelector('.eyebrow'), nm = hero.querySelector('.hero-name');
+    if (!eb || !nm) return;
+    if (state.lang !== 'en' || window.innerWidth < 721) { eb.style.removeProperty('transform'); return; }
+    eb.style.transform = 'none';
+    var nameInk = inkBox(nm.querySelector('.en') || nm);
+    var ebInk = inkBox(eb.querySelector('.en') || eb);
+    if (!nameInk || !ebInk) return;
+    eb.style.transform = 'translateX(' + (nameInk.center - ebInk.center).toFixed(2) + 'px)';
+  }
+  window.addEventListener('resize', function () { centerRoleLine(); });
+  window.addEventListener('load', function () { centerRoleLine(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { centerRoleLine(); });
+  [150, 450, 1000, 1800].forEach(function (ms) { setTimeout(centerRoleLine, ms); });
   /* موضع التمرير: ارتفاع الشريط الثابت (في حالته الملتصقة) + هامش، وارتفاع التذييل */
   function syncScrollOffset() {
     var head = document.getElementById('siteHead'), foot = document.getElementById('foot');
@@ -1462,6 +1497,7 @@
 
     initNavSpy();
     setTimeout(syncScrollOffset, 0);
+    setTimeout(centerRoleLine, 0);
 
     var wa = document.getElementById('waFab');
     if (c.hero.whatsapp) {
