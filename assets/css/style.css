@@ -1010,7 +1010,7 @@ html[data-lang="en"]{
   --thin:'Inter',sans-serif;
   --naskh:'Inter',sans-serif;
 }
-html[data-lang="en"] .site-foot span{font-family:'Inter',sans-serif}
+html[data-lang="en"] .site-foot span{font-family:Georgia,'Times New Roman',serif}
 
 /* ٢: سطر الدور والجملة بخط عريض في اللغتين */
 .hero--full .eyebrow,.hero--full .hero-line{font-weight:700}
