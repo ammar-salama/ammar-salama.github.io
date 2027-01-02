@@ -606,15 +606,17 @@ html[dir="rtl"] .site-foot{justify-content:flex-end}
 html[dir="rtl"] .site-foot > span{direction:ltr;unicode-bidi:isolate;text-align:left}
 
 /* ---------- الكشف بالحركة ---------- */
+/* حدود الكشف تتجاوز الصندوق 40px من كل جهة حتى لا يُقص أعلى الهمزات
+   والزوائد ولا ظلّ الحروف أثناء الحركة ولا بعدها */
 .reveal{
-  --from:inset(0 0 100% 0);
+  --from:inset(-40px -40px 100% -40px);
   clip-path:var(--from);
   transition:clip-path var(--dur-mask) var(--ease);
   transition-delay:calc(var(--i,0) * 90ms);
 }
-.reveal.side{--from:inset(0 0 0 100%)}
-html[dir="ltr"] .reveal.side{--from:inset(0 100% 0 0)}
-.reveal.in{clip-path:inset(0 0 0 0)}
+.reveal.side{--from:inset(-40px 0 -40px 100%)}
+html[dir="ltr"] .reveal.side{--from:inset(-40px 100% -40px 0)}
+.reveal.in{clip-path:inset(-40px -40px -40px -40px)}
 .grid .card{transition-delay:calc(var(--i,0) * 70ms)}
 
 /* ---------- الاستجابة ---------- */
