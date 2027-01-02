@@ -994,14 +994,14 @@ html[data-lang="ar"] .hero-line{font-family:var(--thin);font-size:clamp(18px,1.6
     max-width:none;white-space:nowrap}
   html[data-lang="en"] .hero--full .hero-line{margin-block-start:-0.45em}
 }
-/* سطر الدور والجملة: حدّ أبيض بظلال بلا blur مثل الاسم، في اللغتين والمقاسين */
+/* سطر الدور والجملة: حدّ أبيض بظلال بلا blur، أرفع من الاسم بنحو الثلث (0.45px بدل 0.7px) */
 .hero--full .eyebrow,.hero--full .hero-line{
   -webkit-text-stroke:0 transparent;
   text-shadow:
-    .7px 0 0 rgba(255,255,255,.9),-.7px 0 0 rgba(255,255,255,.9),
-    0 .7px 0 rgba(255,255,255,.9),0 -.7px 0 rgba(255,255,255,.9),
-    .495px .495px 0 rgba(255,255,255,.9),-.495px .495px 0 rgba(255,255,255,.9),
-    .495px -.495px 0 rgba(255,255,255,.9),-.495px -.495px 0 rgba(255,255,255,.9),
+    .45px 0 0 rgba(255,255,255,.9),-.45px 0 0 rgba(255,255,255,.9),
+    0 .45px 0 rgba(255,255,255,.9),0 -.45px 0 rgba(255,255,255,.9),
+    .318px .318px 0 rgba(255,255,255,.9),-.318px .318px 0 rgba(255,255,255,.9),
+    .318px -.318px 0 rgba(255,255,255,.9),-.318px -.318px 0 rgba(255,255,255,.9),
     0 3px 5px rgba(0,0,0,.55)}
 
 /* الإنجليزية: Inter في كل نص، ولا Times ولا Georgia */
