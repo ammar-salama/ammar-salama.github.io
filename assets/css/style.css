@@ -563,13 +563,15 @@ html.has-expanded{overflow:hidden}
 
 /* ---------- نبذة ---------- */
 .about{padding:clamp(44px,7vh,84px) var(--pad)}
-.about-inner{max-width:900px}
+.about-inner{max-width:1080px}
 .about h2{margin-block-end:clamp(20px,3vh,34px)}
 .lede{
   font-family:var(--naskh);
   font-size:clamp(19px,2.1vw,28px);
   line-height:1.85;
   color:#e7e0d5;
+  text-align:justify;
+  text-justify:inter-word;
 }
 .lede .lede-p + .lede-p{margin-block-start:clamp(14px,1.8vh,20px)}
 .about .sec-rule{margin-block-start:clamp(26px,4.6vh,52px);border-block-start:var(--rule)}
@@ -745,7 +747,7 @@ html[dir="ltr"] .reveal.side{--from:inset(-40px 100% -40px 0)}
 }
 .num-item{display:grid;gap:4px;min-width:0;flex:0 1 auto;text-align:center;justify-items:center}
 .num-val{font-family:var(--kufi);font-weight:700;font-size:clamp(30px,4.2vw,56px);line-height:1;color:var(--stone)}
-.num-lab{font-family:var(--naskh);font-size:14px;line-height:1.5;color:var(--muted);max-width:24ch}
+.num-lab{font-family:var(--naskh);font-size:14px;line-height:1.5;color:var(--muted);max-width:132px;text-wrap:balance}
 
 /* المهارات والأدوات */
 .skills{border-block-start:var(--rule);padding-block-start:clamp(40px,6vh,72px);padding-block-end:clamp(30px,4.4vh,52px)}
@@ -779,7 +781,7 @@ html[dir="ltr"] .reveal.side{--from:inset(-40px 100% -40px 0)}
 }
 .edu-list{max-width:900px;margin:0 auto}
 .edu-item{
-  display:flex;align-items:baseline;gap:clamp(16px,3vw,46px);
+  display:flex;align-items:baseline;gap:clamp(10px,1.2vw,18px);
   padding-block:clamp(14px,2.2vh,22px);
   border-block-end:var(--rule);
 }
@@ -1010,3 +1012,8 @@ html[data-lang="en"]{
   --naskh:'Inter',sans-serif;
 }
 html[data-lang="en"] .site-foot span{font-family:'Inter',sans-serif}
+
+/* ٢: سطر الدور والجملة بخط عريض في اللغتين */
+.hero--full .eyebrow,.hero--full .hero-line{font-weight:700}
+/* ٣: وسم التعداد العربي على سطرين أيضًا */
+html[data-lang="ar"] .num-lab{max-width:74px}

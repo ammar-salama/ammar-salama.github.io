@@ -537,7 +537,7 @@
     if (!hero) return;
     var name = hero.querySelector('.hero-name'), line = hero.querySelector('.hero-line');
     if (!name || !line) return;
-    if (state.lang !== 'en' || window.innerWidth < 721) {
+    if (window.innerWidth < 721) {
       line.style.removeProperty('font-size');
       line.style.removeProperty('white-space');
       line.style.removeProperty('max-width');
@@ -545,16 +545,27 @@
     }
     line.style.maxWidth = 'none';
     line.style.whiteSpace = 'nowrap';
-    var nr = document.createRange(); nr.selectNodeContents(name);
-    var nameW = nr.getBoundingClientRect().width;
-    var lo = 10, hi = 30, best = 10;
-    for (var i = 0; i < 24; i++) {
-      var mid = (lo + hi) / 2;
-      line.style.fontSize = mid + 'px';
-      var lr = document.createRange(); lr.selectNodeContents(line);
-      if (lr.getBoundingClientRect().width <= nameW) { best = mid; lo = mid; } else { hi = mid; }
+    // المساواة بعرض الحبر لا بعرض الصندوق: حبر السطر = حبر الاسم، في اللغتين
+    var span = line.querySelector('.' + state.lang) || line;
+    var nameSpan = name.querySelector('.' + state.lang) || name;
+    var c = document.createElement('canvas').getContext('2d');
+    function inkOf(el) {
+      var cs = getComputedStyle(el);
+      c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var t = el.textContent.replace(/\s+/g, ' ').trim();
+      if (!t) return 0;
+      var m = c.measureText(t);
+      var ls = parseFloat(cs.letterSpacing); if (isNaN(ls)) ls = 0;
+      return (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) + ls * (t.length - 1);
     }
-    line.style.fontSize = best.toFixed(2) + 'px';
+    var nameInk = inkOf(nameSpan);
+    if (!(nameInk > 0)) return;
+    for (var pass = 0; pass < 2; pass++) {
+      var sentInk = inkOf(span);
+      if (!(sentInk > 0)) return;
+      var fs = parseFloat(getComputedStyle(span).fontSize) * (nameInk / sentInk);
+      line.style.fontSize = fs.toFixed(2) + 'px';
+    }
   }
   window.addEventListener('resize', function () { fitHeroLine(); });
 
