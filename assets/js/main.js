@@ -568,6 +568,9 @@
     }
   }
   window.addEventListener('resize', function () { fitHeroLine(); });
+  window.addEventListener('load', function () { fitHeroLine(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitHeroLine(); });
+  [150, 450, 1000, 1800].forEach(function (ms) { setTimeout(fitHeroLine, ms); });
 
   // الإنجليزية على سطح المكتب: منتصف حبر الاسم على مستوى عيني الصورة (40% من ارتفاع الصورة)
   var EYE_RATIO = 0.40;
