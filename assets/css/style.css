@@ -18,7 +18,7 @@
   --rule:2px solid rgba(242,237,228,.22);
 
   --kufi:'Droid Arabic Kufi','Noto Naskh Arabic',serif;
-  --thin:'DG 3asomy','Noto Naskh Arabic',sans-serif;
+  --thin:'DG 3asomy Reg','Noto Naskh Arabic',sans-serif;
   --naskh:'Noto Naskh Arabic',serif;
 
   --pad:clamp(20px,5vw,72px);
@@ -942,8 +942,6 @@ html[data-lang="ar"] .num-lab,
 html[data-lang="ar"] .mobile-nav a,
 html[data-lang="ar"] .cert-cap{line-height:1.55}
 html[data-lang="ar"] .skill-item{line-height:1.5}
-/* العربية: عناوين مجموعات المهارات بوزن Regular لأنه يحمل الهمزة ملتصقة */
-html[data-lang="ar"] .skill-title{font-family:'DG 3asomy Reg','DG 3asomy','Noto Naskh Arabic',sans-serif;font-weight:400}
 html[data-lang="ar"] .hero-name{line-height:1.35}
 /* ظلّ أسود على كل حروف الواجهة، ملتصق بالحروف */
 .hero--full .eyebrow,.hero--full .hero-name,.hero--full .hero-line{
