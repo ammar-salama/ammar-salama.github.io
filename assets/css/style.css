@@ -570,8 +570,7 @@ html.has-expanded{overflow:hidden}
   font-size:clamp(19px,2.1vw,28px);
   line-height:1.85;
   color:#e7e0d5;
-  text-align:justify;
-  text-justify:inter-word;
+  text-align:start;
 }
 .lede .lede-p + .lede-p{margin-block-start:clamp(14px,1.8vh,20px)}
 .about .sec-rule{margin-block-start:clamp(26px,4.6vh,52px);border-block-start:var(--rule)}
