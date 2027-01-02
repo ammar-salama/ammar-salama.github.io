@@ -1386,6 +1386,18 @@
 
     var labels = (c.contact && c.contact.labels) || {};
     var list = el('ul', 'contact-list');
+    if (c.hero.email) {
+      var li2 = el('li', 'reveal');
+      var a2 = el('a', 'contact-item mag');
+      a2.href = 'mailto:' + c.hero.email;
+      var ico2 = el('span', 'contact-ico');
+      ico2.setAttribute('aria-hidden', 'true');
+      ico2.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.75" y="5.5" width="18.5" height="13" rx="2.2"/><path d="M3.6 6.9 12 12.9l8.4-6"/></svg>';
+      var k2 = el('span', 'k'); k2.appendChild(both(labels.email || { en: 'Email', ar: 'البريد الإلكتروني' }));
+      var v2 = el('span', 'v', c.hero.email); v2.setAttribute('dir', 'ltr');
+      a2.appendChild(ico2); a2.appendChild(k2); a2.appendChild(v2);
+      li2.appendChild(a2); list.appendChild(li2);
+    }
     if (c.hero.whatsapp) {
       var li = el('li', 'reveal');
       var a = el('a', 'contact-item mag');
@@ -1398,18 +1410,6 @@
       var v = el('span', 'v', c.hero.whatsapp); v.setAttribute('dir', 'ltr');
       a.appendChild(ico); a.appendChild(k); a.appendChild(v);
       li.appendChild(a); list.appendChild(li);
-    }
-    if (c.hero.email) {
-      var li2 = el('li', 'reveal');
-      var a2 = el('a', 'contact-item mag');
-      a2.href = 'mailto:' + c.hero.email;
-      var ico2 = el('span', 'contact-ico');
-      ico2.setAttribute('aria-hidden', 'true');
-      ico2.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.75" y="5.5" width="18.5" height="13" rx="2.2"/><path d="M3.6 6.9 12 12.9l8.4-6"/></svg>';
-      var k2 = el('span', 'k'); k2.appendChild(both(labels.email || { en: 'Email', ar: 'البريد الإلكتروني' }));
-      var v2 = el('span', 'v', c.hero.email); v2.setAttribute('dir', 'ltr');
-      a2.appendChild(ico2); a2.appendChild(k2); a2.appendChild(v2);
-      li2.appendChild(a2); list.appendChild(li2);
     }
     sec.appendChild(list);
     return sec;
