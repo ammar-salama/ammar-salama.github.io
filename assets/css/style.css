@@ -1028,3 +1028,5 @@ main > section[id]{scroll-margin-block-start:var(--head-offset,104px)}
 .sec.contact{min-height:max(0px,calc(100svh - var(--head-offset,104px) - var(--foot-h,90px) + 12px))}
 /* الإنجليزية: الملخص مضبوط من الجانبين بخط أكبر درجة (29px عند 1440) لتقلّ مدّ المسافات */
 html[data-lang="en"] .lede{text-align:justify;text-justify:inter-word;font-size:clamp(19px,2.1vw,29px)}
+/* الإنجليزية: عمود الملخص يأخذ أقصى عرض يسمح به التخطيط (1240px عند 1440) مع بقاء الضبط */
+html[data-lang="en"] .about-inner{max-width:var(--maxw)}
