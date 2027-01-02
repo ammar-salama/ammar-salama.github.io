@@ -160,7 +160,7 @@ html[data-lang="en"] .cover-tag{
   font-family:var(--naskh);
 }
 html[data-lang="en"] .site-nav a{font-size:17px;letter-spacing:.01em}
-html[data-lang="en"] .eyebrow{font-size:clamp(17px,1.5vw,21px)}
+html[data-lang="en"] .eyebrow{font-size:clamp(17px,1.6vw,23px)}
 html[data-lang="en"] .chip{font-size:17px;padding:10px 19px 12px}
 html[data-lang="en"] .lang{font-size:17px}
 html[data-lang="en"] .hero-name{letter-spacing:-.02em}
