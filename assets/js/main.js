@@ -132,8 +132,6 @@
     if (wa) wa.setAttribute('aria-label', pick(c.ui.whatsapp));
     var cl = document.getElementById('cursorLabel');
     if (cl) bothText(cl, c.ui.watch);
-    var cue = document.querySelector('.scroll-cue');
-    if (cue) cue.setAttribute('aria-label', pick(c.ui.toWorks));
   }
 
   /* ---------- reveal ---------- */
@@ -464,11 +462,6 @@
     inner.appendChild(eyebrow); inner.appendChild(name); inner.appendChild(line);
 
     sec.appendChild(inner);
-
-    var cue = el('a', 'scroll-cue');
-    cue.href = '#' + nextSectionId(c, 'hero');
-    cue.appendChild(el('span'));
-    sec.appendChild(cue);
 
     var images = (c.hero.images || []).slice(0, 4);
     // بلا صور: خلفية متدرّجة أنيقة بدل إطار مكسور
